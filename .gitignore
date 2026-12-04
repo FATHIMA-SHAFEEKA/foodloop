@@ -1,0 +1,51 @@
+
+# ==========================================
+# FoodLoop - Git Ignore Configuration
+# ==========================================
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Private keys
+*.pem
+*.key
+
+# Build output
+dist/
+build/
+
+# Testing and coverage
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+.cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
+
+# Local uploaded files
+uploads/
