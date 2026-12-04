@@ -128,7 +128,7 @@ inside the `docs/` directory.
 | [Project Overview](docs/01-project-overview.md) | Project background, objectives and scope |
 | [Functional Requirements](docs/02-functional-requirements.md) | Required system functionality |
 | [Non-Functional Requirements](docs/03-non-functional-requirements.md) | Security, performance and quality requirements |
-| [User Roles and Permissions](docs/04-user-roles-and-permissions.md) | User responsibilities and access control |
+| [User Roles and Permissions](docs/04-roles-and-permissions.md) | User responsibilities and access control |
 | [Business Rules](docs/05-business-rules.md) | Application rules and constraints |
 | [MVP Scope](docs/06-mvp-scope.md) | Feature prioritization and release scope |
 | [User Stories](docs/07-user-stories.md) | User stories and acceptance criteria |
