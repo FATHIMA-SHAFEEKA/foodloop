@@ -349,7 +349,8 @@ if ($LASTEXITCODE -ne 0) {
     throw "Unable to retrieve existing issues."
 }
 
-$existing = @($existingJson | ConvertFrom-Json)
+$parsedExisting = ConvertFrom-Json -InputObject ($existingJson -join "`n")
+$existing = @($parsedExisting)
 
 $pending = @(
     foreach ($item in $plan) {

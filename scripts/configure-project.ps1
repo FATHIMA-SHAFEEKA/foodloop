@@ -286,7 +286,19 @@ Write-Host "Validated project items: $($plan.Count)"
 Write-Host "Maximum field updates: $($plan.Count * 3)"
 Write-Host ""
 
+Write-Warning "This is a one-time project initialization script."
+Write-Warning "Existing Epic, Priority and Story Points values may be overwritten."
+
 $confirmation = Read-Host "Type TEST for one issue, APPLY for all issues, or Enter to exit"
+
+if ($confirmation -cin @("TEST", "APPLY")) {
+    $overwrite = Read-Host "Type OVERWRITE to confirm existing values may be replaced"
+
+    if ($overwrite -cne "OVERWRITE") {
+        Write-Host "Cancelled. No project fields changed."
+        return
+    }
+}
 
 if ($confirmation -ceq "TEST") {
 
