@@ -4,7 +4,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-06 |
 | Related Issue | TECH-002 (#36) |
 | Decision Type | Architecture Reconciliation |
@@ -175,6 +175,35 @@ This decision record does not establish that any application feature, database c
 
 ## 13. Approval
 
-This record remains proposed until the required documentation changes have been reviewed.
+This architecture baseline has been accepted following
+documentation review and reconciliation.
 
-Architecture approval will be recorded through the pull request associated with TECH-002 (#36).
+The accepted decision will be integrated into the main
+branch through the pull request associated with TECH-002 (#36).
+
+## Architecture Approval
+
+**Status:** Accepted
+
+**Approval Date:** 2026-12-07
+
+**Approved By:** FoodLoop Project Developer
+
+The architecture baseline has undergone a developer-led
+documentation review and reconciliation.
+
+The following reconciliation activities have been completed:
+
+- Group A: Database and entity relationship reconciliation.
+- Group B: API and security contract reconciliation.
+- Group C: Architecture documentation and README reconciliation.
+
+The selected architecture is approved as the baseline
+for application implementation.
+
+Implementation compatibility, runtime security, database
+constraints, concurrency behavior and performance remain
+subject to automated testing and validation.
+
+Future significant architecture changes must be documented
+through additional Architecture Decision Records.
