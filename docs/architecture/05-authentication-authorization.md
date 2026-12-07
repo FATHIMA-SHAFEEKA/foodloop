@@ -333,7 +333,15 @@ The proposed design includes:
 
 The frontend will submit the CSRF token using a dedicated request header.
 
-The exact CSRF token retrieval contract must be added to the API specification before implementation.
+The authenticated frontend retrieves its session-bound CSRF token through GET /api/v1/auth/csrf-token.
+
+The response must use Cache-Control: no-store.
+
+Authenticated state-changing requests must include the token through the X-CSRF-Token header.
+
+The backend must validate the token against the current session and enforce trusted request origins.
+
+The token generation and validation implementation must be verified through security integration tests.
 
 GET endpoints must not perform business mutations.
 
@@ -379,9 +387,17 @@ The proposed persistence mechanism uses:
 - Encryption and digest keys stored outside the database.
 - Key version information for controlled key management.
 
-Codes must be unique among simultaneously usable codes within the relevant listing scope, or the verification contract must explicitly identify the intended claim.
+The pickup verification contract explicitly identifies the intended claim using claimId and a six-digit code.
 
-The final collision-prevention mechanism must be validated before implementation.
+The donor must select the intended claim before verification.
+
+The backend must derive the associated listing from the claim and validate donor ownership.
+
+Identical numeric codes belonging to different claims must not cause ambiguous claim selection.
+
+Verification attempt restrictions must remain enforced across the authorized donor and listing scope.
+
+Claim-scoped verification and collision handling must be validated through integration tests.
 
 ## 19. Pickup Verification and Collection Binding
 
@@ -395,7 +411,7 @@ The verification result must be bound to:
 - The donor's authenticated session.
 - A short verification authorization lifetime.
 
-The proposed verification authorization lifetime is five minutes.
+Verification authorization expires at the earliest of five minutes after successful verification, the pickup code expiration, or the listing pickup deadline.
 
 Collection confirmation must revalidate:
 
@@ -411,7 +427,13 @@ Verification state must not be trusted solely because the frontend reports that 
 
 Successful collection must consume the verification authorization atomically with the collection and inventory updates.
 
-The database schema must be refined to support verification session binding and verification expiration.
+The physical database schema defines verified_session_id and verification_expires_at for session-bound pickup verification.
+
+Collection confirmation must validate the stored verification session against the current authenticated session.
+
+Missing, expired or revoked sessions must invalidate verification authorization.
+
+The implementation must be validated through integration tests.
 
 ## 20. Rate Limiting
 

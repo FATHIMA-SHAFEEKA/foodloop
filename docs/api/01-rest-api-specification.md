@@ -69,7 +69,17 @@ Guest users may access explicitly public endpoints.
 
 Authorization must enforce both role permissions and resource ownership.
 
-The authentication transport mechanism will be finalized in the authentication architecture document.
+FoodLoop uses database-backed opaque authentication sessions.
+
+The backend issues a protected HttpOnly session cookie after successful authentication.
+
+Production cookies must use Secure, SameSite=Lax and Path=/ without a Domain attribute.
+
+Sessions have an absolute lifetime of 24 hours and an inactivity timeout of two hours.
+
+Authenticated state-changing requests require a valid session-bound CSRF token and trusted request origin.
+
+The authentication architecture and ADR-004 define the detailed security requirements.
 
 Frontend route protection does not replace backend authorization.
 
@@ -179,6 +189,7 @@ Protected resource endpoints may return 404 to avoid exposing the existence of r
 | POST | /auth/login | Public | Must |
 | POST | /auth/logout | Authenticated | Must |
 | GET | /auth/me | Authenticated | Must |
+| GET | /auth/csrf-token | Authenticated | Must |
 | POST | /auth/forgot-password | Public | Should |
 | POST | /auth/reset-password | Public | Should |
 | POST | /auth/verify-email | Token-authorized | Should |
@@ -231,6 +242,8 @@ Validation:
 
 Account and profile creation must be atomic.
 
+Successful registration does not automatically create an authenticated session. The user must authenticate through the login endpoint.
+
 Possible errors:
 
 - VALIDATION_ERROR.
@@ -248,7 +261,7 @@ Request properties:
 
 Successful response: HTTP 200.
 
-The response establishes authentication according to the selected authentication architecture.
+Successful login creates a database-backed opaque session and returns the authentication cookie through the Set-Cookie response header. Raw session tokens must not be included in the JSON response.
 
 Invalid credentials must produce a generic authentication error.
 
@@ -260,7 +273,7 @@ POST /auth/logout
 
 Successful response: HTTP 204.
 
-The current authentication session must be invalidated according to the selected authentication mechanism.
+The backend must revoke the current database-backed session and clear the authentication cookie. The frontend must clear authenticated state and sensitive cached data.
 
 ### 8.4 Current Account
 
@@ -279,6 +292,32 @@ Optional account recovery and verification endpoints must use secure, time-limit
 Password recovery requests should avoid revealing whether an email address belongs to an existing account.
 
 Detailed token lifecycle rules will be defined in the authentication architecture.
+
+### 8.6 Retrieve CSRF Token
+
+GET /auth/csrf-token
+
+Access: Authenticated.
+
+Priority: Must.
+
+Returns a CSRF token bound to the current authenticated session.
+
+Successful response: HTTP 200.
+
+Response data contains the csrfToken property.
+
+The response must include Cache-Control: no-store.
+
+The frontend must submit the token through the X-CSRF-Token header for authenticated state-changing requests.
+
+Missing or invalid authentication must produce HTTP 401.
+
+Invalid CSRF tokens on protected mutations must produce HTTP 403.
+
+The backend must also validate trusted request origins.
+
+The token must become unusable when its associated session is revoked or expires.
 
 ## 9. User Profile Endpoints
 
@@ -631,10 +670,16 @@ The code generation and secure storage mechanism will be finalized separately.
 
 POST /pickup/verify
 
-Proposed request properties:
+Required request properties:
 
-- listingId.
-- code.
+- claimId: UUID identifying the intended claim.
+- code: Six-digit numeric string.
+
+The donor must select the associated claim before submitting the pickup code.
+
+The backend must derive the associated listing from the claim and independently validate donor ownership.
+
+Verification must be scoped to the identified claim rather than searching all pickup codes belonging to a listing.
 
 The backend must validate:
 
@@ -660,7 +705,13 @@ Requires an idempotency key.
 
 The backend must validate donor ownership, claim status, listing eligibility and valid server-side pickup verification state.
 
-The exact verification authorization lifetime and binding will be defined in the security architecture.
+Collection requires valid server-side verification authorization bound to the same authenticated donor session.
+
+Verification authorization expires at the earliest of five minutes after successful verification, the pickup code expiration, or the listing pickup deadline.
+
+Missing, expired, revoked or unrelated sessions must invalidate the authorization.
+
+Successful collection must consume the authorization within the same transaction as the inventory and collection updates.
 
 Successful collection must atomically:
 
@@ -786,7 +837,17 @@ Conflicting payloads using the same key must be rejected.
 
 The request fingerprint must include relevant resource identifiers and validated request properties.
 
-The retention period, concurrent duplicate behavior and replay policy will be finalized in the transaction architecture.
+The initial idempotency retention period is 24 hours.
+
+Idempotency records are scoped to the authenticated user, operation and request key.
+
+Concurrent duplicate requests must not produce duplicate business mutations.
+
+A matching request fingerprint may replay the previously committed safe response, subject to current authentication and authorization.
+
+A conflicting request fingerprint using the same scoped key must produce HTTP 409.
+
+The frontend must not automatically retry unresolved mutations beyond the retention period without reconciling the current resource state.
 
 ## 19. Security and Privacy Requirements
 
@@ -816,7 +877,15 @@ A public endpoint for manually expiring listings is not required.
 
 All relevant listing, reservation and collection operations must enforce the authoritative pickup deadline even if scheduled expiry processing is delayed.
 
-The scheduling and transaction strategy will be specified separately.
+Inventory-sensitive operations must use MySQL InnoDB transactions with READ COMMITTED isolation and listing-level row locking.
+
+Request-time eligibility checks must enforce the authoritative pickup deadline.
+
+Scheduled expiry processing must reconcile expired listings and claims through bounded transactional operations.
+
+Transient database conflicts may be retried using the original idempotency key where applicable, with a maximum of three total transaction attempts.
+
+The exact scheduler configuration and Prisma compatibility must be validated during implementation.
 
 ## 21. API Documentation Strategy
 
