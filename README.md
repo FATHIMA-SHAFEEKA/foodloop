@@ -133,6 +133,28 @@ inside the `docs/` directory.
 | [MVP Scope](docs/06-mvp-scope.md) | Feature prioritization and release scope |
 | [User Stories](docs/07-user-stories.md) | User stories and acceptance criteria |
 
+### System Architecture
+
+| Document | Description |
+|---|---|
+| [High-Level Design](docs/architecture/01-high-level-design.md) | System context, architecture and component responsibilities |
+| [Low-Level Design](docs/architecture/02-low-level-design.md) | Application modules, internal responsibilities and implementation design |
+| [Database ERD](docs/architecture/03-database-erd.md) | Logical entities and relationships |
+| [Database Schema](docs/architecture/04-database-schema.md) | Physical schema, constraints and indexes |
+| [REST API Specification](docs/api/01-rest-api-specification.md) | Endpoint contracts and communication conventions |
+| [Authentication and Authorization](docs/architecture/05-authentication-authorization.md) | Authentication, access control and security architecture |
+| [Transactions and Concurrency](docs/architecture/06-transactions-concurrency.md) | Inventory integrity, concurrency control and safe retries |
+| [Application Structure](docs/architecture/07-application-structure.md) | Frontend and backend folder organization |
+
+### Architecture Decision Records
+
+| ADR | Decision |
+|---|---|
+| [ADR-001](docs/decisions/001-monorepo-strategy.md) | Monorepo strategy |
+| [ADR-002](docs/decisions/002-git-workflow.md) | Git workflow and commit conventions |
+| [ADR-003](docs/decisions/003-technology-stack.md) | Technology stack selection |
+| [ADR-004](docs/decisions/004-architecture-baseline.md) | Architecture baseline and design reconciliation |
+
 ## Development Methodology
 
 FoodLoop follows an Agile-inspired incremental development

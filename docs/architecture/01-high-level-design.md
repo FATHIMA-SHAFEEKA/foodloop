@@ -279,7 +279,9 @@ The backend must validate listing availability, ownership rules, expiry, request
 
 The transaction must prevent concurrent requests from reserving more portions than are available.
 
-The exact locking, conditional update and transaction isolation strategy will be defined separately.
+The selected concurrency strategy uses READ COMMITTED transaction isolation and listing-level row locking within MySQL InnoDB transactions.
+
+Detailed transaction boundaries, locking order and retry behavior are defined in the [Transaction and Concurrency Architecture](06-transactions-concurrency.md).
 
 ### 10.2 Inventory Invariant
 
@@ -319,7 +321,9 @@ Security controls will include:
 - Privacy-aware logging.
 - HTTPS in production.
 
-The authentication mechanism and detailed security controls will be finalized in a separate architecture decision.
+FoodLoop uses database-backed opaque authentication sessions, protected HTTP cookies, session-bound CSRF protection, role-based authorization and resource ownership enforcement.
+
+Detailed security controls are defined in the [Authentication and Authorization Architecture](05-authentication-authorization.md) and [Architecture Baseline](../decisions/004-architecture-baseline.md).
 
 Frontend route protection must not replace backend authorization.
 

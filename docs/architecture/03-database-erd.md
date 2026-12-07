@@ -21,7 +21,9 @@ The database must support user authentication, role-based access, surplus food l
 
 The design prioritizes relational integrity, maintainability, transactional consistency and privacy-aware data management.
 
-Physical column types, database constraints, indexes and Prisma schema definitions will be finalized separately.
+Physical column types, database constraints and indexes are defined in the [Physical Database Schema](04-database-schema.md).
+
+Prisma schema definitions and database migrations will be implemented and validated during the engineering foundation phase.
 
 ## 2. Database Design Objectives
 
@@ -651,7 +653,9 @@ The restriction of one active claim per receiver per listing requires a concurre
 
 A permanent unique constraint on receiver_id and listing_id alone would incorrectly prevent eligible future reservations after terminal claims.
 
-The exact active-claim uniqueness mechanism will be finalized in the physical schema.
+The physical database schema defines a generated active_marker column and a composite unique index to enforce one active claim per receiver per listing.
+
+Prisma migration compatibility must be validated during implementation. If the generated-column approach is unsupported, an equivalent transactional uniqueness mechanism must be implemented.
 
 ## 14. Data Access and Privacy
 
@@ -715,9 +719,11 @@ Optional weight-based impact reporting requires an additional documented measure
 | Significant event history | audit_logs |
 | Account recovery | account_tokens |
 
-## 18. Deferred Physical Design Decisions
+## 18. Physical Design Specification and Implementation
 
-The following decisions will be finalized in the next database design stage:
+The following design areas are governed by the [Physical Database Schema](04-database-schema.md), supporting architecture specifications and ADR-004.
+
+The selected design must be translated into Prisma models and reviewed database migrations, with implementation compatibility verified through testing.
 
 - Identifier strategy.
 - MySQL column types and lengths.

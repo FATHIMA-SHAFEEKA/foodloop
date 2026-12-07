@@ -664,7 +664,11 @@ The response must use appropriate cache-control restrictions, including no-store
 
 Expired, cancelled or collected claims must not expose usable codes.
 
-The code generation and secure storage mechanism will be finalized separately.
+Pickup codes use six-digit numeric strings generated through a cryptographically secure random number generator.
+
+The selected persistence strategy uses keyed digests for verification and authenticated encryption for authorized receiver retrieval.
+
+Implementation details and security validation are governed by the authentication architecture and ADR-004.
 
 ### 13.2 Verify Pickup Code
 
@@ -950,22 +954,32 @@ Automated integration tests will use Supertest or an equivalent HTTP testing lib
 
 US-001 is primarily a frontend public landing page and does not require a dedicated API endpoint.
 
-## 24. Deferred Decisions
+## 24. Remaining Implementation Decisions and Validation
 
-The following remain subject to further design:
+The architecture baseline establishes the authentication mechanism, session lifetime, pickup verification strategy, idempotency policy and transaction concurrency strategy.
 
-- Exact authentication transport.
-- Session and token expiration.
+The following items require implementation validation:
+
+- Database-backed opaque authentication sessions.
+- Session expiration and revocation.
+- Session-bound CSRF protection.
+- Secure pickup code generation and persistence.
+- Claim-specific pickup verification.
+- Session-bound verification authorization.
+- The 24-hour idempotency retention and authorized replay policy.
+- READ COMMITTED transaction isolation and listing-level row locking.
+
+The following items remain subject to detailed implementation decisions:
+
 - Role-specific registration requirements.
 - Complete request and response schemas.
-- Pickup code format and storage.
-- Verification authorization lifetime.
-- Idempotency retention and replay behavior.
-- Transaction isolation and locking.
+- Account recovery and email verification token expiration.
 - Notification reliability.
 - Image storage.
 - Geospatial filtering.
-- Production API hostname.
+- Production API hostname and hosting configuration.
+
+The API specification must be maintained alongside the actual implementation and automated integration tests.
 
 ## 25. Conclusion
 

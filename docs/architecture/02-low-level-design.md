@@ -717,9 +717,9 @@ Testing and security controls will be introduced throughout implementation rathe
 
 Expiry eligibility checks must be implemented from the first listing and reservation operations.
 
-## 17. Deferred Detailed Decisions
+## 17. Supporting Detailed Specifications
 
-The following require separate specifications:
+The following design areas are governed by the supporting architecture specifications and ADR-004.
 
 - Database entity relationships and physical schema.
 - Exact API endpoint contracts.
@@ -731,6 +731,20 @@ The following require separate specifications:
 - Notification persistence and delivery guarantees.
 - Exact frontend and backend directory structure.
 - Production infrastructure.
+
+### Supporting Architecture Documents
+
+- [Database ERD](03-database-erd.md)
+- [Physical Database Schema](04-database-schema.md)
+- [REST API Specification](../api/01-rest-api-specification.md)
+- [Authentication and Authorization](05-authentication-authorization.md)
+- [Transaction and Concurrency Architecture](06-transactions-concurrency.md)
+- [Application Structure](07-application-structure.md)
+- [Architecture Baseline](../decisions/004-architecture-baseline.md)
+
+The selected architecture baseline takes precedence over preliminary design assumptions.
+
+Implementation-specific compatibility, security, performance and integration requirements must be validated during development.
 
 ## 18. Conclusion
 

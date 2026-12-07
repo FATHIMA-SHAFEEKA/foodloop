@@ -596,20 +596,35 @@ Security event retention must be proportionate to operational and privacy requir
 
 Automated security-related integration tests must accompany the corresponding implemented features.
 
-## 28. Required Design Reconciliation
+## 28. Architecture Reconciliation and Implementation Validation
 
-Before implementation, related documents must be updated to reflect:
+The architecture baseline establishes the following security decisions:
 
-- Selection of persistent opaque sessions.
-- Session cookie configuration.
-- Registration and login behavior.
-- CSRF token retrieval and submission.
-- Pickup verification session binding.
-- Pickup verification authorization expiration.
-- Pickup code collision prevention.
-- Production hosting requirements for cookie authentication.
+- Persistent database-backed opaque sessions.
+- Protected authentication cookies.
+- Explicit registration and login behavior.
+- Session-bound CSRF token retrieval and submission.
+- Claim-specific pickup verification.
+- Session-bound pickup verification authorization.
+- Verification authorization expiration.
+- Session revocation and resource ownership enforcement.
 
-The sessions entity is no longer conditional under the selected architecture.
+These decisions are reflected in the REST API specification, logical ERD and physical database schema.
+
+The sessions entity is mandatory for the MVP.
+
+The following require implementation validation:
+
+- Cookie behavior across development and production environments.
+- CSRF token generation and validation.
+- Authentication session expiration and revocation.
+- Pickup code generation and secure persistence.
+- Claim-specific verification and collision handling.
+- Session-bound collection confirmation.
+- Production hosting and CORS configuration.
+- Security integration tests.
+
+Documentation reconciliation does not constitute runtime security verification.
 
 ## 29. Requirements Traceability
 

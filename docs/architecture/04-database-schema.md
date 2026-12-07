@@ -347,6 +347,9 @@ Stores the pickup verification lifecycle.
 | locked_until | DATETIME(3) | Yes | NULL |
 | created_at | DATETIME(3) | No | Current timestamp |
 | updated_at | DATETIME(3) | No | Managed timestamp |
+| code_hash | CHAR(64) | No | Keyed digest |
+| code_ciphertext | VARBINARY(512) | Yes | Required while the code remains usable |
+| key_version | VARCHAR(32) | Yes | Required while the code remains usable |
 
 Relationships:
 
@@ -355,11 +358,17 @@ Relationships:
 - verified_session_id references sessions.id.
 - The verified_session_id foreign key uses ON DELETE SET NULL.
 
-The final code persistence strategy remains provisional.
+The selected pickup code persistence strategy uses a keyed digest for verification and authenticated encryption for authorized receiver retrieval, as defined in ADR-004.
 
 A short numeric pickup code must not be protected solely by an unkeyed fast hash because its possible values can be enumerated.
 
-The proposed approach uses a keyed digest for verification and authenticated encryption if authorized code retrieval requires reversible storage.
+Usable pickup codes must have a valid keyed digest, authenticated ciphertext and associated key version.
+
+The application must enforce these requirements during code creation and retrieval.
+
+Encrypted pickup credentials may be removed after the code becomes permanently unusable.
+
+The exact cryptographic implementation and persistence constraints must be validated through security integration tests.
 
 Encryption keys and digest secrets must be managed outside the database.
 
