@@ -43,7 +43,7 @@ Physical column types, database constraints, indexes and Prisma schema definitio
 |---|---|---|
 | users | Authentication identity and account role | Core |
 | user_profiles | Personal and organization information | Core |
-| sessions | Persistent authentication sessions | Conditional |
+| sessions | Persistent authentication sessions | Core |
 | categories | Food classification | Core |
 | food_listings | Food information and inventory | Core |
 | food_listing_images | Listing photographs | Enhancement |
@@ -55,7 +55,7 @@ Physical column types, database constraints, indexes and Prisma schema definitio
 | notifications | User-specific in-app notifications | Enhancement |
 | account_tokens | Password recovery and email verification | Enhancement |
 
-The sessions entity remains conditional on the final authentication architecture.
+The sessions entity is mandatory for the MVP because FoodLoop uses database-backed opaque authentication sessions, as established in ADR-004 and the authentication architecture.
 
 Enhancement entities may be introduced through subsequent database migrations rather than included in the first implementation.
 
@@ -79,6 +79,8 @@ erDiagram
     FOOD_LISTINGS ||--o{ CLAIMS : receives
 
     CLAIMS ||--o| PICKUP_VERIFICATIONS : has
+    SESSIONS |o--o{ PICKUP_VERIFICATIONS : authorizes
+    USERS |o--o{ PICKUP_VERIFICATIONS : verifies
     CLAIMS ||--o| COLLECTIONS : results_in
 
     USERS {
@@ -173,6 +175,8 @@ erDiagram
         datetime expires_at
         datetime verified_at
         identifier verified_by FK
+        identifier verified_session_id FK
+        datetime verification_expires_at
         datetime consumed_at
         datetime invalidated_at
         integer failed_attempts
@@ -230,6 +234,16 @@ erDiagram
 The diagram uses logical data types rather than finalized MySQL column definitions.
 
 The pickup verification verified_by attribute also references the users entity and identifies the authorized donor responsible for verification.
+
+#### Session-Bound Verification
+
+Successful pickup verification must be associated with the authenticated donor session.
+
+- A pickup verification record may reference zero or one session.
+- A session may authorize multiple pickup verification records.
+- Verification authorization expires at the earliest of five minutes after successful verification, the pickup code expiration, or the listing pickup deadline.
+- Missing, expired or revoked sessions invalidate the verification authorization.
+- Successful collection consumes the verification authorization atomically.
 
 ## 5. Entity Specifications
 

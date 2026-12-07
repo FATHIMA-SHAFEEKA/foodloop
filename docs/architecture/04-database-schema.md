@@ -164,7 +164,7 @@ Role-specific required profile fields remain subject to registration requirement
 
 ### 4.3 sessions
 
-Conditional table supporting persistent server-managed authentication sessions.
+The sessions table is mandatory for the MVP and supports database-backed opaque authentication sessions, session expiration and revocation.
 
 | Column | Data Type | Nullable | Constraints or Default |
 |---|---|---|---|
@@ -339,6 +339,8 @@ Stores the pickup verification lifecycle.
 | expires_at | DATETIME(3) | No | Required |
 | verified_at | DATETIME(3) | Yes | NULL |
 | verified_by | CHAR(36) | Yes | Foreign key |
+| verified_session_id | CHAR(36) | Yes | Foreign key |
+| verification_expires_at | DATETIME(3) | Yes | NULL |
 | consumed_at | DATETIME(3) | Yes | NULL |
 | invalidated_at | DATETIME(3) | Yes | NULL |
 | failed_attempts | INT UNSIGNED | No | 0 |
@@ -350,6 +352,8 @@ Relationships:
 
 - claim_id references claims.id.
 - verified_by references users.id.
+- verified_session_id references sessions.id.
+- The verified_session_id foreign key uses ON DELETE SET NULL.
 
 The final code persistence strategy remains provisional.
 
@@ -366,6 +370,16 @@ Verification must be restricted to the donor who owns the associated listing.
 Verification must not modify inventory.
 
 Terminal claim transitions must invalidate the associated pickup code.
+
+#### Verification Authorization Constraints
+
+- Verification authorization must be bound to the authenticated donor session.
+- The verification expiration timestamp must not exceed the pickup code expiration or listing pickup deadline.
+- Collection confirmation requires the same valid authenticated session that completed verification.
+- Missing, revoked or expired sessions invalidate the verification authorization.
+- Verification authorization must be consumed atomically during successful collection.
+- Terminal claim transitions must invalidate the pickup verification record.
+- These cross-entity business rules must be enforced by the application within the appropriate transaction.
 
 ### 4.9 collections
 
@@ -857,11 +871,11 @@ Mocked ORM tests alone are insufficient.
 The following items remain subject to subsequent design or implementation validation:
 
 - Exact Prisma and MySQL version compatibility.
-- Authentication session mechanism.
-- Secure pickup code generation and storage.
 - Generated-column migration compatibility.
-- Transaction isolation and locking strategy.
-- Idempotency retention and replay policy.
+- Implementation validation of database-backed opaque sessions.
+- Implementation validation of keyed pickup code digests and authenticated encryption.
+- Validation of READ COMMITTED isolation and listing row-level locking.
+- Validation of the 24-hour idempotency retention and authorized replay strategy.
 - Notification reliability strategy.
 - Role-specific registration field requirements.
 - Account deletion and data retention policies.
