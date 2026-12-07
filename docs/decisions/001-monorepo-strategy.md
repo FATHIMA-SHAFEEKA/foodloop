@@ -89,3 +89,20 @@ independent repository lifecycle requirements.
 ## Decision Ownership
 
 FoodLoop Project Developer
+
+## Subsequent Architecture Refinement
+
+The monorepo strategy remains accepted.
+
+The initial application folder structure has been refined through the detailed system architecture.
+
+The frontend uses a feature-oriented React application structure with shared components and services.
+
+The backend uses a feature-based modular monolith, with routes, controllers, validation, business logic and data access organized within the relevant domain modules.
+
+The current application structure is defined in:
+
+- [Application Structure](../architecture/07-application-structure.md)
+- [Architecture Baseline](004-architecture-baseline.md)
+
+These documents take precedence over the preliminary folder structure presented in this ADR.
