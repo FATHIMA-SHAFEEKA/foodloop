@@ -19,7 +19,7 @@ function App() {
 
         if (result.success && result.data.status === "ok") {
           setStatus("connected");
-          setMessage(`${result.data.service} is running.`);
+          setMessage("FoodLoop API is running.");
         } else {
           setStatus("error");
           setMessage("Unexpected API response.");

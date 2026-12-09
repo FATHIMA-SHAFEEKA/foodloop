@@ -7,7 +7,6 @@ router.get("/health", (_req, res) => {
     success: true,
     data: {
       status: "ok",
-      service: "foodloop-api",
     },
   });
 });
