@@ -1,4 +1,3 @@
-
 # FoodLoop
 
 ### Surplus Food Redistribution Platform
@@ -14,7 +13,31 @@ software solution.
 
 ## Project Status
 
-Currently in development.
+**Current Phase:** Engineering Foundation
+
+FoodLoop is currently under active development.
+
+### Completed Engineering Activities
+
+- Requirements engineering and MVP definition.
+- GitHub repository and project management setup.
+- Product backlog creation and sprint planning.
+- System architecture and database design.
+- React and TypeScript frontend initialization.
+- Express and TypeScript backend initialization.
+- Versioned REST API foundation.
+- Frontend–backend communication.
+- Lockfile-based dependency installation verification.
+- Initial integration and regression testing.
+- AI-assisted code review and developer-verified corrections.
+- Runtime health response validation and a five-second request timeout.
+- Centralized JSON error handling for malformed and oversized requests.
+- Post-review static checks and nine manual resilience/regression tests.
+
+### Current Development Activities
+
+- Final documentation and pull request review for TECH-001; merge pending.
+- Preparation for MySQL database and Prisma ORM implementation.
 
 The project is being developed incrementally using an
 Agile-inspired, AI-assisted software engineering workflow.
@@ -74,35 +97,73 @@ availability, reservations and collection efficiently.
 - Loading, empty and error states
 - Input validation and error handling
 
-## Proposed Technology Stack
+## Technology Stack
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React, TypeScript, Tailwind CSS |
-| Build Tool | Vite |
-| Backend | Node.js, Express.js, TypeScript |
-| Database | MySQL |
-| ORM | Prisma |
-| API | RESTful API |
-| Version Control | Git |
-| Repository Hosting | GitHub |
-| Project Management | GitHub Projects |
-| API Testing | Postman |
-| Unit Testing | Vitest |
-| Integration Testing | Supertest |
-| End-to-End Testing | Playwright |
-| CI/CD | GitHub Actions |
+| Layer | Technology | Status |
+|---|---|---|
+| Frontend | React 19.3.1 | Implemented |
+| Language | TypeScript 6.0.3 | Implemented |
+| Styling | Tailwind CSS | Planned |
+| Build Tool | Vite 8.4.1 | Implemented |
+| Backend Runtime | Node.js 22.20.0 | Implemented |
+| Backend Framework | Express 5.3.0 | Implemented |
+| Database | MySQL 9.6.0 | Installed locally |
+| ORM | Prisma | Planned |
+| API | RESTful API | Initial foundation implemented |
+| Version Control | Git | In use |
+| Repository Hosting | GitHub | In use |
+| Project Management | GitHub Projects | In use |
+| Code Quality | ESLint | Frontend configured |
+| API Testing | Postman | Planned |
+| Unit Testing | Vitest | Planned |
+| Integration Testing | Supertest | Planned |
+| End-to-End Testing | Playwright | Planned |
+| CI/CD | GitHub Actions | Planned |
 
-## Planned System Architecture
+Exact dependency versions are maintained in the respective
+package-lock.json files.
 
-FoodLoop will follow a modular three-tier architecture:
+## System Architecture
 
-- Presentation Layer: React frontend
-- Application Layer: Express REST API
-- Data Layer: Prisma ORM and MySQL database
+FoodLoop follows a modular three-tier architecture.
 
-The architecture aims to maintain separation of concerns,
-testability, scalability and maintainability.
+| Layer | Responsibility | Implementation Status |
+|---|---|---|
+| Presentation | React frontend and user interaction | Initial foundation implemented |
+| Application | Express REST API and business logic | Initial foundation implemented |
+| Data | Prisma ORM and MySQL database | Designed; implementation pending |
+
+### Current Application Communication
+
+    React Frontend (Port 5173)
+              |
+              | HTTP / JSON
+              v
+    Vite Development Proxy
+              |
+              v
+    Express REST API (Port 5000)
+
+### Target Application Architecture
+
+    React Frontend
+          |
+          | REST API
+          v
+    Express Backend
+          |
+          | Prisma ORM
+          v
+    MySQL Database
+
+The architecture is designed to maintain separation of
+concerns, testability, scalability and maintainability.
+
+Database connectivity and business modules will be
+implemented during subsequent development stages.
+
+See the [High-Level Design](docs/architecture/01-high-level-design.md)
+for the complete architectural design.
 
 ## Key Engineering Focus Areas
 
@@ -155,6 +216,13 @@ inside the `docs/` directory.
 | [ADR-003](docs/decisions/003-technology-stack.md) | Technology stack selection |
 | [ADR-004](docs/decisions/004-architecture-baseline.md) | Architecture baseline and design reconciliation |
 
+### Development and Testing Documentation
+
+| Document | Description |
+|---|---|
+| [Local Development Setup](docs/development/01-local-development-setup.md) | Development tools, dependency installation, environment configuration and startup instructions |
+| [Development Environment Testing](docs/testing/01-development-environment-testing.md) | Manual integration tests, regression results, quality verification and resolved development issues |
+
 ## Development Methodology
 
 FoodLoop follows an Agile-inspired incremental development
@@ -193,9 +261,10 @@ code quality, security and system correctness.
 ## Development Roadmap
 
 - [x] Requirements engineering
-- [ ] Repository and project management setup
-- [ ] System architecture and database design
-- [ ] Development environment initialization
+- [x] Repository and project management setup
+- [x] System architecture and database design
+- [ ] Development environment initialization — verification complete; merge pending
+- [ ] Database implementation and migrations
 - [ ] Frontend foundation
 - [ ] Backend foundation
 - [ ] Authentication and authorization
@@ -208,18 +277,170 @@ code quality, security and system correctness.
 
 ## Installation and Setup
 
-Installation instructions will be added once the application
-foundation and database configuration are implemented.
+### Prerequisites
+
+- Node.js >=22.12.0 and <23 (22.20.0 verified; range declared in both packages)
+- npm
+- Git
+- Access to the FoodLoop repository
+
+MySQL is installed in the development environment but is
+not yet required to run the initial application foundation.
+
+### 1. Clone the Repository
+
+    git clone https://github.com/FATHIMA-SHAFEEKA/foodloop.git
+    cd foodloop
+
+### 2. Install Dependencies
+
+Run the following commands in separate PowerShell terminals opened at the repository root. Stop any running development servers first.
+
+Terminal 01 — Frontend Server:
+
+```powershell
+cd frontend
+npm ci
+```
+
+Terminal 02 — Backend Server:
+
+```powershell
+cd backend
+npm ci
+```
+
+Keep Terminal 03 — Git & Testing at the repository root. If a terminal is already in its application directory, omit the `cd` command.
+
+### 3. Configure Environment Variables
+
+From Terminal 03 — Git & Testing (repository root), create the local configuration only if it does not already exist:
+
+```powershell
+if (-not (Test-Path backend/.env)) {
+    Copy-Item backend/.env.example backend/.env
+}
+```
+
+Preserve existing local configuration; never commit `.env`.
+
+### 4. Start the Backend
+
+In Terminal 02 — Backend Server (`backend/`):
+
+    npm run dev
+
+Backend URL: http://127.0.0.1:5000
+
+### 5. Start the Frontend
+
+In Terminal 01 — Frontend Server (`frontend/`):
+
+    npm run dev
+
+Frontend URL: http://localhost:5173
+
+### 6. Verify Application Communication
+
+Open http://localhost:5173 in a browser.
+
+The temporary development integration screen displays
+the frontend and backend connection status.
+
+For detailed instructions, see the
+[Local Development Setup Guide](docs/development/01-local-development-setup.md).
 
 ## API Documentation
 
-API specifications will be maintained during backend
-development.
+FoodLoop uses a versioned REST API.
+
+Local base URL:
+
+    http://127.0.0.1:5000/api/v1
+
+### Currently Implemented Endpoint
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | /health | Public | Verify API liveness |
+
+Example request:
+
+    GET /api/v1/health
+
+Expected HTTP status: 200 OK
+
+Example response:
+
+    {
+      "success": true,
+      "data": {
+        "status": "ok"
+      }
+    }
+
+The health endpoint verifies application liveness only.
+Database readiness verification is not yet implemented.
+
+See the [REST API Specification](docs/api/01-rest-api-specification.md)
+for the complete planned API contract.
 
 ## Testing
 
-Testing documentation and execution results will be added
-throughout the development lifecycle.
+FoodLoop uses incremental verification throughout the
+software development lifecycle.
+
+### Current Quality Verification
+
+| Verification | Result |
+|---|---|
+| Frontend dependency installation | PASS |
+| Backend dependency installation | PASS |
+| Frontend production build | PASS |
+| Frontend ESLint | PASS |
+| Backend TypeScript typecheck | PASS |
+| Backend production build | PASS |
+| Compiled backend execution | PASS |
+| Initial manual integration tests | 4/4 PASS |
+| Pre-review final regression tests | 5/5 PASS |
+| Post-review manual regression and resilience tests | 9/9 PASS |
+| Distinct manual test cases across both cycles | 14/14 PASS |
+| Post-review build, lint and type checks | 4/4 PASS |
+| Node.js engine metadata in both lockfiles | PASS |
+| API contract alignment | PASS |
+
+### Quality Commands
+
+Stop the development servers before running these checks.
+
+Terminal 01 — Frontend Server (`frontend/`):
+
+```powershell
+npm run build
+npm run lint
+```
+
+Terminal 02 — Backend Server (`backend/`):
+
+```powershell
+npm run typecheck
+npm run build
+```
+
+### Planned Automated Testing
+
+- Unit testing using Vitest.
+- API integration testing using Supertest.
+- End-to-end testing using Playwright.
+- Database transaction and concurrency testing.
+- Security and authorization testing.
+- Accessibility and responsive interface testing.
+
+The current results represent developer-executed manual
+tests and CLI verification, not automated test coverage. The initial four cases were repeated in the five-case pre-review regression cycle; they are not counted twice. Post-review lockfile metadata was synchronized, but a fresh `npm ci` after those changes has not been recorded.
+
+See the [Development Environment Testing Report](docs/testing/01-development-environment-testing.md)
+for detailed results.
 
 ## Deployment
 
