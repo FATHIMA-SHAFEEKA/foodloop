@@ -1,4 +1,3 @@
-
 # FoodLoop
 
 ### Surplus Food Redistribution Platform
@@ -30,10 +29,14 @@ FoodLoop is currently under active development.
 - Frontend–backend communication.
 - Lockfile-based dependency installation verification.
 - Initial integration and regression testing.
+- AI-assisted code review and developer-verified corrections.
+- Runtime health response validation and a five-second request timeout.
+- Centralized JSON error handling for malformed and oversized requests.
+- Post-review static checks and nine manual resilience/regression tests.
 
 ### Current Development Activities
 
-- Final development environment review and integration.
+- Final documentation and pull request review for TECH-001; merge pending.
 - Preparation for MySQL database and Prisma ORM implementation.
 
 The project is being developed incrementally using an
@@ -260,7 +263,7 @@ code quality, security and system correctness.
 - [x] Requirements engineering
 - [x] Repository and project management setup
 - [x] System architecture and database design
-- [ ] Development environment initialization — final review
+- [ ] Development environment initialization — verification complete; merge pending
 - [ ] Database implementation and migrations
 - [ ] Frontend foundation
 - [ ] Backend foundation
@@ -276,7 +279,7 @@ code quality, security and system correctness.
 
 ### Prerequisites
 
-- Node.js 22.20.0 or a compatible supported version
+- Node.js >=22.12.0 and <23 (22.20.0 verified; range declared in both packages)
 - npm
 - Git
 - Access to the FoodLoop repository
@@ -291,33 +294,48 @@ not yet required to run the initial application foundation.
 
 ### 2. Install Dependencies
 
-Run the following commands from the repository root:
+Run the following commands in separate PowerShell terminals opened at the repository root. Stop any running development servers first.
 
-    npm --prefix frontend ci
-    npm --prefix backend ci
+Terminal 01 — Frontend Server:
+
+```powershell
+cd frontend
+npm ci
+```
+
+Terminal 02 — Backend Server:
+
+```powershell
+cd backend
+npm ci
+```
+
+Keep Terminal 03 — Git & Testing at the repository root. If a terminal is already in its application directory, omit the `cd` command.
 
 ### 3. Configure Environment Variables
 
-Using Windows PowerShell:
+From Terminal 03 — Git & Testing (repository root), create the local configuration only if it does not already exist:
 
+```powershell
+if (-not (Test-Path backend/.env)) {
     Copy-Item backend/.env.example backend/.env
+}
+```
 
-Do not commit the generated .env file.
+Preserve existing local configuration; never commit `.env`.
 
 ### 4. Start the Backend
 
-Open a terminal from the repository root:
+In Terminal 02 — Backend Server (`backend/`):
 
-    cd backend
     npm run dev
 
 Backend URL: http://127.0.0.1:5000
 
 ### 5. Start the Frontend
 
-Open a separate terminal from the repository root:
+In Terminal 01 — Frontend Server (`frontend/`):
 
-    cd frontend
     npm run dev
 
 Frontend URL: http://localhost:5173
@@ -384,17 +402,30 @@ software development lifecycle.
 | Backend production build | PASS |
 | Compiled backend execution | PASS |
 | Initial manual integration tests | 4/4 PASS |
-| Final manual regression tests | 5/5 PASS |
+| Pre-review final regression tests | 5/5 PASS |
+| Post-review manual regression and resilience tests | 9/9 PASS |
+| Distinct manual test cases across both cycles | 14/14 PASS |
+| Post-review build, lint and type checks | 4/4 PASS |
+| Node.js engine metadata in both lockfiles | PASS |
 | API contract alignment | PASS |
 
 ### Quality Commands
 
-Execute from the repository root:
+Stop the development servers before running these checks.
 
-    npm --prefix frontend run build
-    npm --prefix frontend run lint
-    npm --prefix backend run typecheck
-    npm --prefix backend run build
+Terminal 01 — Frontend Server (`frontend/`):
+
+```powershell
+npm run build
+npm run lint
+```
+
+Terminal 02 — Backend Server (`backend/`):
+
+```powershell
+npm run typecheck
+npm run build
+```
 
 ### Planned Automated Testing
 
@@ -406,7 +437,7 @@ Execute from the repository root:
 - Accessibility and responsive interface testing.
 
 The current results represent developer-executed manual
-tests and CLI verification, not automated test coverage.
+tests and CLI verification, not automated test coverage. The initial four cases were repeated in the five-case pre-review regression cycle; they are not counted twice. Post-review lockfile metadata was synchronized, but a fresh `npm ci` after those changes has not been recorded.
 
 See the [Development Environment Testing Report](docs/testing/01-development-environment-testing.md)
 for detailed results.

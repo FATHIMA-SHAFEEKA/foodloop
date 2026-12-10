@@ -5,10 +5,10 @@
 | Attribute | Details |
 |---|---|
 | Project | FoodLoop |
-| Version | 1.0 |
+| Version | 1.1 |
 | Related Issue | #1 — TECH-001 |
 | Milestone | M0 — Engineering Foundation |
-| Report Date | 2026-12-09 |
+| Report Date | 2026-12-10 |
 | Execution Method | Developer-executed manual testing and CLI checks |
 
 ## 1. Testing Objective
@@ -31,6 +31,8 @@ Testing covers:
 - Invalid API endpoint handling.
 - Git ignore configuration.
 - Dependency audit results.
+- Post-review JSON error handling, response validation and request timeout.
+- Node.js engine metadata and lockfile synchronization.
 
 Database integration, authentication, business logic,
 automated testing and production deployment are outside
@@ -164,6 +166,24 @@ to connect successfully.
 
 Status: PASS
 
+### Post-review regression and resilience tests (2026-12-09 to 2026-12-10)
+
+The developer used the compiled backend and Vite development server, then temporary Node.js HTTP mock servers bound to loopback port 5000. Only one backend or mock ran at a time. No permanent source modifications were required for fault simulation.
+
+| Test ID | Scenario | Procedure | Observed result / evidence | Status |
+|---|---|---|---|---|
+| TC-ENV-006 | Browser connection | Refresh frontend with real compiled backend running. | Connected; developer confirmed. | PASS |
+| TC-ENV-007 | Unknown endpoint | GET /api/v1/unknown directly. | 404 NOT_FOUND; CLI evidence. | PASS |
+| TC-ENV-008 | Malformed JSON | POST invalid JSON with application/json content type. | 400 VALIDATION_ERROR; CLI evidence. | PASS |
+| TC-ENV-009 | Oversized JSON | POST temporary dummy JSON exceeding 1 MiB; remove temporary file. | 413 PAYLOAD_TOO_LARGE; CLI evidence. | PASS |
+| TC-ENV-010 | Backend remains responsive | GET /api/v1/health after invalid requests. | 200 with status ok; CLI evidence. | PASS |
+| TC-ENV-011 | Backend unavailable | Stop backend and refresh frontend. | Error state; developer confirmed. | PASS |
+| TC-ENV-012 | Invalid API response | Run local mock returning HTTP 200 with status unexpected; refresh frontend. | Error state; screenshot and direct/proxy CLI evidence. | PASS |
+| TC-ENV-013 | Request timeout | Run local mock delaying valid response by 10 seconds; refresh frontend. | Error at approximately five seconds; developer confirmed, exact duration not independently measured. | PASS |
+| TC-ENV-014 | Backend restoration | Stop mock, start compiled backend and refresh; request direct and proxied health endpoints. | Connected per developer; both endpoints returned 200 with status ok in CLI evidence. | PASS |
+
+Expected error UI: `Backend: error` and `Unable to connect to the backend.` The malformed and oversized request responses were JSON, not HTML. The oversized request included an interim HTTP 100 Continue before the final 413.
+
 ## 5. Manual Test Summary
 
 ### Initial Integration Testing
@@ -195,6 +215,10 @@ test was introduced.
 | Passed | 5 |
 | Failed | 0 |
 | Pass Rate | 100% |
+
+### Post-review summary
+
+Nine additional cases passed (9/9). Across the five distinct pre-review regression cases and nine post-review cases, 14/14 distinct cases passed. The initial four cases were repeated and are not counted twice.
 
 All results represent developer-executed manual tests
 and do not represent automated test coverage.
@@ -237,6 +261,18 @@ These measurements relate to the temporary development
 integration screen and are not representative of the
 completed FoodLoop application.
 
+### Post-review build observation
+
+| Metric | Observed result |
+|---|---|
+| Build duration | 332 ms |
+| Modules transformed | 17 |
+| JavaScript bundle | 220.30 kB |
+| Gzipped JavaScript | 69.05 kB |
+| CSS / gzipped CSS | 1.78 / 0.81 kB |
+
+These are single build observations, not performance benchmarks.
+
 ## 8. Defects and Development Issues
 
 | ID | Issue | Resolution | Status |
@@ -251,6 +287,9 @@ completed FoodLoop application.
 | ENV-008 | Health API response differed from documented example | Aligned backend response and frontend consumer | Resolved |
 | ENV-009 | VS Code TS2307 import diagnostic | Verified filename and refreshed TypeScript diagnostics | Resolved |
 
+| ENV-010 | npm --prefix lockfile synchronization ENOENT | Ran npm inside each package directory | Resolved |
+| ENV-011 | PowerShell lockfile JSON parsing failure | Used Node.js to inspect empty-string root key | Resolved |
+
 Git also reported LF-to-CRLF conversion warnings.
 These warnings did not prevent successful commits.
 
@@ -262,13 +301,14 @@ These warnings did not prevent successful commits.
 | 65537ab | Initialize Express and TypeScript API |
 | 24da2c4 | Align Node.js type definitions with runtime |
 | 6f3a894 | Establish frontend and backend communication |
+| 950ccd6 | Align health endpoint with documented contract |
+| 25f2dbe | Document development setup and verification results |
 
 Development branch:
 
     chore/1-development-environment
 
-The working directory was clean following the
-implementation commits.
+The working directory was clean following the earlier implementation commits. At the documentation review snapshot, post-review corrections were uncommitted; their commit IDs and pull request are pending.
 
 ## 10. Final Verification
 
@@ -301,6 +341,24 @@ outside the completed verification scope.
 
 Final pull request review and merge remain pending.
 
+### Post-review quality verification
+
+| Check | Result |
+|---|---|
+| Frontend build and lint | PASS |
+| Backend typecheck and build | PASS |
+| Engine declarations and lockfile metadata | PASS |
+| Lockfile-only synchronization | PASS |
+| Frontend / backend audit counts during synchronization | 189 / 108 packages; 0 reported vulnerabilities each |
+| Tracked-file Git whitespace check | No whitespace errors reported |
+| Post-review manual tests | 9/9 PASS |
+
+The earlier npm ci counts above describe the earlier installation, not the lockfile-only synchronization. No fresh post-review npm ci or independent clean clone was recorded. The new untracked middleware was not included in the tracked-file whitespace check.
+
+### AI-assisted review corrections
+
+Runtime response validation, five-second timeout, centralized JSON error middleware, explicit frontend TypeScript strictness and casing checks, and Node.js engine metadata were introduced and reviewed through developer-executed checks. Default scaffold styling and bounded shutdown improvements are deferred to foundation work. The generic 500 response, other parser failure variants, older browser compatibility and automated coverage were not verified.
+
 ## 11. Conclusion
 
 The FoodLoop development environment was successfully
@@ -311,7 +369,7 @@ compiled and executed locally. Communication between
 both applications has been established through the
 versioned REST API and Vite development proxy.
 
-All five final manual regression tests passed.
+All five pre-review regression cases and nine post-review cases passed (14 distinct manual cases).
 
 The implementation was aligned with the documented API
 contract, and development issues encountered during

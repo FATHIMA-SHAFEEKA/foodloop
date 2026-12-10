@@ -5,11 +5,11 @@
 | Attribute | Details |
 |---|---|
 | Project | FoodLoop |
-| Version | 1.0 |
+| Version | 1.1 |
 | Related Issue | #1 — TECH-001 |
 | Milestone | M0 — Engineering Foundation |
 | Status | Implemented |
-| Last Updated | 2026-12-09 |
+| Last Updated | 2026-12-10 |
 
 ## 1. Purpose
 
@@ -32,6 +32,8 @@ frontend and backend applications.
 | GitHub CLI | 2.106.1 |
 | Visual Studio Code | 1.149.0 |
 | MySQL Server | 9.6.0 |
+
+Both packages declare Node.js `>=22.12.0 <23`; Node.js 22.20.0 was verified. The engine declaration is advisory under default npm settings.
 
 MySQL is installed locally but is not yet connected to
 the application.
@@ -74,6 +76,8 @@ respective package-lock.json files.
     ├── backend/
     │   ├── src/
     │   │   ├── config/
+    │   │   ├── middleware/
+    │   │   │   └── error.middleware.ts
     │   │   ├── routes/
     │   │   ├── app.ts
     │   │   └── server.ts
@@ -94,19 +98,38 @@ Clone the repository using an account with repository access.
     git clone https://github.com/FATHIMA-SHAFEEKA/foodloop.git
     cd foodloop
 
-Install dependencies from the repository root.
+Run the following commands in separate PowerShell terminals opened at the repository root. Stop any running development servers first.
 
-    npm --prefix frontend ci
-    npm --prefix backend ci
+Terminal 01 — Frontend Server:
+
+```powershell
+cd frontend
+npm ci
+```
+
+Terminal 02 — Backend Server:
+
+```powershell
+cd backend
+npm ci
+```
+
+Keep Terminal 03 — Git & Testing at the repository root. If a terminal is already in its application directory, omit the `cd` command.
 
 The npm ci command installs dependencies using the committed
 lockfiles to support reproducible development environments.
 
 ## 5. Environment Configuration
 
-Create the backend environment file.
+From Terminal 03 — Git & Testing (repository root), create the local configuration only if it does not already exist:
 
+```powershell
+if (-not (Test-Path backend/.env)) {
     Copy-Item backend/.env.example backend/.env
+}
+```
+
+Preserve existing local configuration; never commit `.env`.
 
 The local environment configuration contains:
 
@@ -123,9 +146,8 @@ examples and is tracked in Git.
 
 ### 6.1 Backend Server
 
-Open a terminal from the repository root.
+In Terminal 02 — Backend Server (`backend/`):
 
-    cd backend
     npm run dev
 
 Backend URL:
@@ -134,9 +156,8 @@ Backend URL:
 
 ### 6.2 Frontend Server
 
-Open a separate terminal from the repository root.
+In Terminal 01 — Frontend Server (`frontend/`):
 
-    cd frontend
     npm run dev
 
 Frontend URL:
@@ -173,6 +194,10 @@ local frontend development.
 
 Production API routing will be configured separately.
 
+The frontend validates the health response at runtime and applies a 5,000 ms timeout using `AbortSignal.timeout` and `AbortSignal.any`. The component cancels requests on cleanup and displays an error on failure. Compatibility with older browsers has not been verified.
+
+The backend uses centralized error middleware for malformed JSON (400), oversized JSON (413) and unexpected errors (500). The JSON body limit is 1 MiB; unknown routes retain the separate 404 handler. The 500 path has not been deliberately exercised in this cycle.
+
 ## 8. Health Endpoint
 
 Method: GET
@@ -189,36 +214,39 @@ Expected HTTP status: 200 OK
 
 Expected JSON response:
 
+```json
 {
   "success": true,
   "data": {
     "status": "ok"
   }
 }
+```
+
 The endpoint verifies application liveness.
 It does not verify database connectivity or readiness.
 
 ## 9. Build and Quality Commands
 
-Execute from the repository root.
+Stop the development servers before running these checks.
 
-### Frontend
+Terminal 01 — Frontend Server (`frontend/`):
 
-    npm --prefix frontend run build
-    npm --prefix frontend run lint
+```powershell
+npm run build
+npm run lint
+```
 
-### Backend
+Terminal 02 — Backend Server (`backend/`):
 
-    npm --prefix backend run typecheck
-    npm --prefix backend run build
+```powershell
+npm run typecheck
+npm run build
+```
 
 ### Compiled Backend
 
-Stop the backend development server before running:
-
-    npm --prefix backend start
-
-This executes the compiled JavaScript application.
+In Terminal 02 (`backend/`), stop the development server, build successfully, then run `npm start`. This executes the compiled JavaScript application.
 
 ## 10. Troubleshooting
 
@@ -260,6 +288,10 @@ Cause: Temporary network or npm registry connectivity problems.
 Resolution: Verify connectivity using npm ping and retry
 the installation when the connection is available.
 
+### npm package resolution failure
+
+If `npm --prefix` resolves the root package.json and reports ENOENT, run npm directly inside `frontend/` or `backend/`. Do not create a root package.json. To inspect lockfile root metadata in Windows PowerShell, use Node.js rather than ConvertFrom-Json, which may reject empty property names.
+
 ## 11. Version Control and Security
 
 The repository excludes:
@@ -283,7 +315,7 @@ documentation or AI prompts.
 - Authentication and business features are not implemented.
 - The health endpoint provides application liveness only.
 - Lockfile-based dependency installation has been verified
-in the existing checkout. Independent clean-clone verification has not yet been performed.
+in the existing checkout. Independent clean-clone verification has not yet been performed. Post-review lockfile synchronization was verified; a subsequent full npm ci was not recorded.
 
 ## 13. Related Documentation
 
