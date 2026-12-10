@@ -15,15 +15,10 @@ function App() {
 
     async function checkConnection() {
       try {
-        const result = await getHealth(controller.signal);
+       await getHealth(controller.signal);
 
-        if (result.success && result.data.status === "ok") {
-          setStatus("connected");
-          setMessage("FoodLoop API is running.");
-        } else {
-          setStatus("error");
-          setMessage("Unexpected API response.");
-        }
+      setStatus("connected");
+      setMessage("FoodLoop API is running.");
       } catch {
         if (controller.signal.aborted) return;
 

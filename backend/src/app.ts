@@ -1,5 +1,6 @@
 import express from "express";
 import apiRouter from "./routes/index.js";
+import { errorHandler } from "./middleware/error.middleware.js";
 
 const app = express();
 
@@ -18,5 +19,7 @@ app.use((_req, res) => {
     },
   });
 });
+
+app.use(errorHandler);
 
 export default app;
