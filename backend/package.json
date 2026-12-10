@@ -7,18 +7,33 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate --config prisma7.config.ts",
+    "db:status": "prisma migrate status --config prisma7.config.ts",
+    "db:seed": "prisma db seed --config prisma7.config.ts",
+    "test:db:connection": "tsx tests/integration/database-connection.ts",
+    "prebuild": "npm run db:generate",
+    "pretypecheck": "npm run db:generate",
+    "typecheck:tests": "tsc --project tests/tsconfig.json",
+    "typecheck:prisma": "tsc --project prisma/tsconfig.json",
+    "db:test:migrate": "prisma migrate deploy --config prisma.test.config.ts",
+    "db:test:status": "prisma migrate status --config prisma.test.config.ts",
+    "test:db:integrity": "tsx --test tests/integration/database-integrity.test.ts",
+    "pretest:db:integrity": "npm run db:generate"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/client": "7.10.1",
     "dotenv": "^18.0.10",
     "express": "^5.3.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.7",
+    "prisma": "7.10.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   },
@@ -26,5 +41,10 @@
   "private": true,
   "engines": {
     "node": ">=22.12.0 <23"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }

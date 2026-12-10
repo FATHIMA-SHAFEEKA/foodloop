@@ -49,3 +49,6 @@ Thumbs.db
 
 # Local uploaded files
 uploads/
+
+# Allow test environment template
+!backend/.env.test.example
