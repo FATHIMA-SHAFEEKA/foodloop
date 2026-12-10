@@ -1,0 +1,398 @@
+// FoodLoop — Physical Database Schema
+// Related issue: TECH-003 (#37)
+// Architecture baseline: ADR-004
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ============================================================
+// ENUMERATIONS
+// ============================================================
+
+enum UserRole {
+  DONOR
+  RECEIVER
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum ListingStatus {
+  ACTIVE
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum ClaimStatus {
+  RESERVED
+  COLLECTED
+  CANCELLED
+  EXPIRED
+}
+
+enum DietaryType {
+  VEGETARIAN
+  NON_VEGETARIAN
+  VEGAN
+  OTHER
+  UNKNOWN
+}
+
+enum AccountTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum NotificationType {
+  CLAIM_CREATED
+  CLAIM_CONFIRMED
+  CLAIM_CANCELLED
+  LISTING_CANCELLED
+  COLLECTION_CONFIRMED
+  PICKUP_REMINDER
+  CLAIM_EXPIRED
+}
+
+// ============================================================
+// 01. USERS
+// ============================================================
+
+model User {
+  id              String        @id @default(uuid()) @db.Char(36)
+  email           String        @unique(map: "uq_users_email") @db.VarChar(254)
+  passwordHash    String        @map("password_hash") @db.VarChar(255)
+  role            UserRole
+  accountStatus   AccountStatus @default(ACTIVE) @map("account_status")
+  emailVerifiedAt DateTime?     @map("email_verified_at") @db.DateTime(3)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.DateTime(3)
+
+  profile             UserProfile?
+  sessions            Session[]
+  listings            FoodListing[]        @relation("ListingDonor")
+  claims              Claim[]              @relation("ClaimReceiver")
+  pickupVerifications PickupVerification[] @relation("PickupVerifier")
+  collections         Collection[]         @relation("CollectionConfirmer")
+  idempotencyKeys     IdempotencyKey[]
+  auditLogs           AuditLog[]
+  notifications       Notification[]
+  accountTokens       AccountToken[]
+
+  @@map("users")
+}
+
+// ============================================================
+// 02. USER PROFILES
+// ============================================================
+
+model UserProfile {
+  id                String   @id @default(uuid()) @db.Char(36)
+  userId            String   @unique(map: "uq_profiles_user") @map("user_id") @db.Char(36)
+  displayName       String   @map("display_name") @db.VarChar(120)
+  phone             String?  @db.VarChar(32)
+  organizationName  String?  @map("organization_name") @db.VarChar(150)
+  organizationType  String?  @map("organization_type") @db.VarChar(80)
+  preferredLocation String?  @map("preferred_location") @db.VarChar(150)
+  profileImageUrl   String?  @map("profile_image_url") @db.VarChar(2048)
+  createdAt         DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@map("user_profiles")
+}
+
+// ============================================================
+// 03. SESSIONS
+// ============================================================
+
+model Session {
+  id         String    @id @default(uuid()) @db.Char(36)
+  userId     String    @map("user_id") @db.Char(36)
+  tokenHash  String    @unique(map: "uq_sessions_token") @map("token_hash") @db.Char(64)
+  expiresAt  DateTime  @map("expires_at") @db.DateTime(3)
+  revokedAt  DateTime? @map("revoked_at") @db.DateTime(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  lastUsedAt DateTime? @map("last_used_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  pickupVerifications PickupVerification[]
+
+  @@index([userId, revokedAt, expiresAt], map: "idx_sessions_user")
+  @@index([expiresAt], map: "idx_sessions_expiry")
+  @@map("sessions")
+}
+
+// ============================================================
+// 04. CATEGORIES
+// ============================================================
+
+model Category {
+  id        String   @id @default(uuid()) @db.Char(36)
+  name      String   @db.VarChar(100)
+  slug      String   @unique(map: "uq_categories_slug") @db.VarChar(100)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  listings FoodListing[]
+
+  @@map("categories")
+}
+
+// ============================================================
+// 05. FOOD LISTINGS
+// ============================================================
+
+model FoodListing {
+  id                   String      @id @default(uuid()) @db.Char(36)
+  donorId              String      @map("donor_id") @db.Char(36)
+  categoryId           String      @map("category_id") @db.Char(36)
+  title                String      @db.VarChar(150)
+  description          String      @db.Text
+  dietaryType          DietaryType @map("dietary_type")
+  allergenInformation  String      @map("allergen_information") @db.Text
+  storageInformation   String      @map("storage_information") @db.Text
+  handlingInstructions String      @map("handling_instructions") @db.Text
+
+  totalQuantity       Int @map("total_quantity") @db.UnsignedInt
+  availableQuantity   Int @map("available_quantity") @db.UnsignedInt
+  reservedQuantity    Int @default(0) @map("reserved_quantity") @db.UnsignedInt
+  collectedQuantity   Int @default(0) @map("collected_quantity") @db.UnsignedInt
+  unavailableQuantity Int @default(0) @map("unavailable_quantity") @db.UnsignedInt
+
+  preparedAt         DateTime? @map("prepared_at") @db.DateTime(3)
+  packagedAt         DateTime? @map("packaged_at") @db.DateTime(3)
+  pickupDeadline     DateTime  @map("pickup_deadline") @db.DateTime(3)
+  publicLocation     String    @map("public_location") @db.VarChar(150)
+  pickupAddress      String    @map("pickup_address") @db.VarChar(500)
+  pickupInstructions String?   @map("pickup_instructions") @db.Text
+  latitude           Decimal?  @db.Decimal(9, 6)
+  longitude          Decimal?  @db.Decimal(9, 6)
+
+  status      ListingStatus @default(ACTIVE)
+  cancelledAt DateTime?     @map("cancelled_at") @db.DateTime(3)
+  expiredAt   DateTime?     @map("expired_at") @db.DateTime(3)
+  completedAt DateTime?     @map("completed_at") @db.DateTime(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.DateTime(3)
+
+  donor User @relation("ListingDonor", fields: [donorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  images FoodListingImage[]
+  claims Claim[]
+
+  @@index([status, pickupDeadline], map: "idx_listings_discovery")
+  @@index([categoryId, status, pickupDeadline], map: "idx_listings_category")
+  @@index([donorId, createdAt], map: "idx_listings_donor")
+  @@map("food_listings")
+}
+
+// ============================================================
+// 06. FOOD LISTING IMAGES
+// ============================================================
+
+model FoodListingImage {
+  id         String   @id @default(uuid()) @db.Char(36)
+  listingId  String   @map("listing_id") @db.Char(36)
+  imageUrl   String   @map("image_url") @db.VarChar(2048)
+  storageKey String?  @map("storage_key") @db.VarChar(512)
+  altText    String?  @map("alt_text") @db.VarChar(255)
+  sortOrder  Int      @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  listing FoodListing @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([listingId, sortOrder], map: "idx_images_listing")
+  @@map("food_listing_images")
+}
+
+// ============================================================
+// 07. CLAIMS
+// ============================================================
+
+model Claim {
+  id             String      @id @default(uuid()) @db.Char(36)
+  listingId      String      @map("listing_id") @db.Char(36)
+  receiverId     String      @map("receiver_id") @db.Char(36)
+  quantity       Int         @db.UnsignedInt
+  status         ClaimStatus @default(RESERVED)
+  acknowledgedAt DateTime    @map("acknowledged_at") @db.DateTime(3)
+  reservedAt     DateTime    @default(now()) @map("reserved_at") @db.DateTime(3)
+  cancelledAt    DateTime?   @map("cancelled_at") @db.DateTime(3)
+  expiredAt      DateTime?   @map("expired_at") @db.DateTime(3)
+  collectedAt    DateTime?   @map("collected_at") @db.DateTime(3)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.DateTime(3)
+
+  // Database-managed generated column.
+  // The actual generated expression will be added
+  // through the reviewed custom SQL migration.
+  // Application code must never assign this field.
+  activeMarker Int? @default(dbgenerated()) @map("active_marker") @db.TinyInt
+
+  listing FoodListing @relation(fields: [listingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  receiver User @relation("ClaimReceiver", fields: [receiverId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  pickupVerification PickupVerification?
+  collection         Collection?
+
+  @@unique([listingId, receiverId, activeMarker], map: "uq_active_claim")
+  @@index([receiverId, reservedAt], map: "idx_claims_receiver")
+  @@index([listingId, status], map: "idx_claims_listing")
+  @@map("claims")
+}
+
+// ============================================================
+// 08. PICKUP VERIFICATIONS
+// ============================================================
+
+model PickupVerification {
+  id                    String    @id @default(uuid()) @db.Char(36)
+  claimId               String    @unique(map: "uq_pickup_claim") @map("claim_id") @db.Char(36)
+  codeHash              String    @map("code_hash") @db.Char(64)
+  codeCiphertext        Bytes?    @map("code_ciphertext") @db.VarBinary(512)
+  keyVersion            String?   @map("key_version") @db.VarChar(32)
+  expiresAt             DateTime  @map("expires_at") @db.DateTime(3)
+  verifiedAt            DateTime? @map("verified_at") @db.DateTime(3)
+  verifiedBy            String?   @map("verified_by") @db.Char(36)
+  verifiedSessionId     String?   @map("verified_session_id") @db.Char(36)
+  verificationExpiresAt DateTime? @map("verification_expires_at") @db.DateTime(3)
+  consumedAt            DateTime? @map("consumed_at") @db.DateTime(3)
+  invalidatedAt         DateTime? @map("invalidated_at") @db.DateTime(3)
+  failedAttempts        Int       @default(0) @map("failed_attempts") @db.UnsignedInt
+  lockedUntil           DateTime? @map("locked_until") @db.DateTime(3)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.DateTime(3)
+
+  claim Claim @relation(fields: [claimId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  verifier User? @relation("PickupVerifier", fields: [verifiedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  verifiedSession Session? @relation(fields: [verifiedSessionId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+
+  @@index([expiresAt], map: "idx_pickup_expiry")
+  @@index([verifiedBy], map: "idx_pickup_verifier")
+  @@index([verifiedSessionId], map: "idx_pickup_session")
+  @@map("pickup_verifications")
+}
+
+// ============================================================
+// 09. COLLECTIONS
+// ============================================================
+
+model Collection {
+  id          String   @id @default(uuid()) @db.Char(36)
+  claimId     String   @unique(map: "uq_collections_claim") @map("claim_id") @db.Char(36)
+  confirmedBy String   @map("confirmed_by") @db.Char(36)
+  quantity    Int      @db.UnsignedInt
+  collectedAt DateTime @default(now()) @map("collected_at") @db.DateTime(3)
+
+  claim Claim @relation(fields: [claimId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  confirmer User @relation("CollectionConfirmer", fields: [confirmedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([confirmedBy, collectedAt], map: "idx_collections_donor")
+  @@map("collections")
+}
+
+// ============================================================
+// 10. IDEMPOTENCY KEYS
+// ============================================================
+
+model IdempotencyKey {
+  id              String   @id @default(uuid()) @db.Char(36)
+  userId          String   @map("user_id") @db.Char(36)
+  requestKey      String   @map("request_key") @db.VarChar(128)
+  operation       String   @db.VarChar(80)
+  requestHash     String   @map("request_hash") @db.Char(64)
+  resultReference String?  @map("result_reference") @db.Char(36)
+  responseStatus  Int?     @map("response_status") @db.UnsignedSmallInt
+  responseBody    Json?    @map("response_body")
+  createdAt       DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  expiresAt       DateTime @map("expires_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([userId, operation, requestKey], map: "uq_idempotency_request")
+  @@index([expiresAt], map: "idx_idempotency_expiry")
+  @@map("idempotency_keys")
+}
+
+// ============================================================
+// 11. AUDIT LOGS
+// ============================================================
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Char(36)
+  actorId    String?  @map("actor_id") @db.Char(36)
+  action     String   @db.VarChar(80)
+  entityType String   @map("entity_type") @db.VarChar(50)
+  entityId   String?  @map("entity_id") @db.Char(36)
+  metadata   Json?
+  requestId  String?  @map("request_id") @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+
+  @@index([entityType, entityId, createdAt], map: "idx_audit_entity")
+  @@index([actorId, createdAt], map: "idx_audit_actor")
+  @@map("audit_logs")
+}
+
+// ============================================================
+// 12. NOTIFICATIONS
+// ============================================================
+
+model Notification {
+  id         String           @id @default(uuid()) @db.Char(36)
+  userId     String           @map("user_id") @db.Char(36)
+  type       NotificationType
+  title      String           @db.VarChar(150)
+  message    String           @db.Text
+  entityType String?          @map("entity_type") @db.VarChar(50)
+  entityId   String?          @map("entity_id") @db.Char(36)
+  readAt     DateTime?        @map("read_at") @db.DateTime(3)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([userId, createdAt], map: "idx_notifications_user")
+  @@index([userId, readAt, createdAt], map: "idx_notifications_unread")
+  @@map("notifications")
+}
+
+// ============================================================
+// 13. ACCOUNT TOKENS
+// ============================================================
+
+model AccountToken {
+  id            String              @id @default(uuid()) @db.Char(36)
+  userId        String              @map("user_id") @db.Char(36)
+  tokenHash     String              @unique(map: "uq_account_token") @map("token_hash") @db.Char(64)
+  purpose       AccountTokenPurpose
+  expiresAt     DateTime            @map("expires_at") @db.DateTime(3)
+  consumedAt    DateTime?           @map("consumed_at") @db.DateTime(3)
+  invalidatedAt DateTime?           @map("invalidated_at") @db.DateTime(3)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([userId, purpose, expiresAt], map: "idx_account_tokens_user")
+  @@index([expiresAt], map: "idx_account_tokens_expiry")
+  @@map("account_tokens")
+}

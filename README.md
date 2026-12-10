@@ -159,8 +159,14 @@ FoodLoop follows a modular three-tier architecture.
 The architecture is designed to maintain separation of
 concerns, testability, scalability and maintainability.
 
-Database connectivity and business modules will be
-implemented during subsequent development stages.
+The MySQL database foundation, Prisma schema, version-controlled
+migrations and reusable runtime database client have been implemented.
+
+Database connectivity has been independently verified using
+a restricted application account.
+
+Backend server lifecycle integration and business modules
+will be implemented during subsequent development stages.
 
 See the [High-Level Design](docs/architecture/01-high-level-design.md)
 for the complete architectural design.
@@ -193,6 +199,8 @@ inside the `docs/` directory.
 | [Business Rules](docs/05-business-rules.md) | Application rules and constraints |
 | [MVP Scope](docs/06-mvp-scope.md) | Feature prioritization and release scope |
 | [User Stories](docs/07-user-stories.md) | User stories and acceptance criteria |
+| [Database Implementation](docs/development/02-database-implementation.md) | Physical database implementation, migrations, integrity controls, environment isolation and seed data |
+| [Database Integration Testing](docs/testing/02-database-integration-testing.md) | Automated database integrity tests, migration verification, transaction rollback and testing results |
 
 ### System Architecture
 
@@ -263,8 +271,8 @@ code quality, security and system correctness.
 - [x] Requirements engineering
 - [x] Repository and project management setup
 - [x] System architecture and database design
-- [ ] Development environment initialization — verification complete; merge pending
-- [ ] Database implementation and migrations
+- [x] Development environment initialization
+- [x] Database implementation and migrations
 - [ ] Frontend foundation
 - [ ] Backend foundation
 - [ ] Authentication and authorization
@@ -279,13 +287,17 @@ code quality, security and system correctness.
 
 ### Prerequisites
 
-- Node.js >=22.12.0 and <23 (22.20.0 verified; range declared in both packages)
+- Node.js >=22.12.0 and <23 (22.20.0 verified)
 - npm
 - Git
+- MySQL Server (9.6.0 verified)
 - Access to the FoodLoop repository
 
-MySQL is installed in the development environment but is
-not yet required to run the initial application foundation.
+MySQL is required for database migrations, seed operations,
+runtime database connectivity and database integration testing.
+
+Separate development, shadow and test databases must be
+configured before executing database operations.
 
 ### 1. Clone the Repository
 
@@ -314,17 +326,53 @@ Keep Terminal 03 — Git & Testing at the repository root. If a terminal is alre
 
 ### 3. Configure Environment Variables
 
-From Terminal 03 — Git & Testing (repository root), create the local configuration only if it does not already exist:
+From Terminal 03 — Git & Testing (repository root):
 
 ```powershell
 if (-not (Test-Path backend/.env)) {
     Copy-Item backend/.env.example backend/.env
 }
+
+if (-not (Test-Path backend/.env.test)) {
+    Copy-Item backend/.env.test.example backend/.env.test
+}
 ```
 
-Preserve existing local configuration; never commit `.env`.
+Preserve existing configuration files.
 
-### 4. Start the Backend
+Configure the local MySQL databases and database accounts, then replace the placeholder credentials locally.
+
+Never commit `.env` or `.env.test`.
+
+See the [Database Implementation Guide](docs/development/02-database-implementation.md) for database configuration details.
+
+### 4. Initialize the Database
+
+Ensure the local MySQL server is running.
+
+In Terminal 02 — Backend Server (`backend/`):
+
+```powershell
+npm run db:generate
+.\node_modules\.bin\prisma.cmd migrate deploy --config prisma7.config.ts
+npm run db:status
+npm run db:seed
+npm run test:db:connection
+```
+
+The development seed initializes five food categories using repeatable upsert operations.
+
+To initialize and verify the isolated test database:
+
+```powershell
+npm run db:test:migrate
+npm run db:test:status
+npm run test:db:integrity
+```
+
+The integration test suite uses separate database credentials and transaction-based fixture isolation.
+
+### 5. Start the Backend
 
 In Terminal 02 — Backend Server (`backend/`):
 
@@ -332,7 +380,7 @@ In Terminal 02 — Backend Server (`backend/`):
 
 Backend URL: http://127.0.0.1:5000
 
-### 5. Start the Frontend
+### 6. Start the Frontend
 
 In Terminal 01 — Frontend Server (`frontend/`):
 
@@ -340,7 +388,7 @@ In Terminal 01 — Frontend Server (`frontend/`):
 
 Frontend URL: http://localhost:5173
 
-### 6. Verify Application Communication
+### 7. Verify Application Communication
 
 Open http://localhost:5173 in a browser.
 
@@ -408,6 +456,20 @@ software development lifecycle.
 | Post-review build, lint and type checks | 4/4 PASS |
 | Node.js engine metadata in both lockfiles | PASS |
 | API contract alignment | PASS |
+| Prisma schema validation | PASS |
+| Development database migration | PASS |
+| Test database migration | PASS |
+| Prisma-supported schema comparison | No difference detected |
+| Runtime database connectivity | PASS |
+| UTC database session configuration | PASS |
+| Development seed repeatability | PASS |
+| Automated database integration tests | 22/22 PASS |
+| Automated test repeatability | Two successful executions |
+| Test fixture cleanup | 13/13 application tables empty |
+| Integration test TypeScript compilation | PASS |
+| Prisma seed TypeScript compilation | PASS |
+| Full npm dependency audit | 0 vulnerabilities reported |
+| Production npm dependency audit | 0 vulnerabilities reported |
 
 ### Quality Commands
 
@@ -422,25 +484,78 @@ npm run lint
 
 Terminal 02 — Backend Server (`backend/`):
 
-```powershell
 npm run typecheck
+npm run typecheck:tests
+npm run typecheck:prisma
 npm run build
-```
+npm run test:db:connection
+npm run test:db:integrity
+npm audit
+npm audit --omit=dev
 
-### Planned Automated Testing
+### Implemented Automated Testing
+
+Database integration testing is implemented using the Node.js built-in test runner, TypeScript, Prisma and a dedicated MySQL test database.
+
+The current suite contains 22 automated integration tests covering:
+
+- Relational integrity and foreign key enforcement.
+- Unique constraints.
+- Listing and inventory constraints.
+- Generated active reservation markers.
+- Duplicate reservation and collection rejection.
+- Idempotency key uniqueness.
+- Transaction rollback.
+- Test database isolation.
+
+All 22 tests passed in two consecutive executions.
+
+All 13 application tables in the test database contained zero records following execution.
+
+### Planned Additional Testing
 
 - Unit testing using Vitest.
 - API integration testing using Supertest.
 - End-to-end testing using Playwright.
-- Database transaction and concurrency testing.
+- Concurrent reservation and transactional workflow testing.
 - Security and authorization testing.
 - Accessibility and responsive interface testing.
+- Performance and load testing.
 
-The current results represent developer-executed manual
-tests and CLI verification, not automated test coverage. The initial four cases were repeated in the five-case pre-review regression cycle; they are not counted twice. Post-review lockfile metadata was synchronized, but a fresh `npm ci` after those changes has not been recorded.
+The development environment testing results include developer-executed manual tests and CLI verification.
 
-See the [Development Environment Testing Report](docs/testing/01-development-environment-testing.md)
-for detailed results.
+The database integration results represent automated tests against a real MySQL database.
+
+A 100% test pass rate does not represent 100% code coverage.
+
+Independent clean-clone verification and formal code coverage measurement remain pending.
+
+See the following reports for detailed verification results:
+
+- [Development Environment Testing Report](docs/testing/01-development-environment-testing.md)
+- [Database Integration Testing Report](docs/testing/02-database-integration-testing.md)
+
+## Implemented Database Foundation
+
+| Component | Implementation |
+|---|---|
+| Database | MySQL 9.6.0 |
+| ORM | Prisma 7.10.1 |
+| Application tables | 13 |
+| Foreign key relationships | 16 |
+| Enforced CHECK constraints | 9 |
+| Database environments | Development, shadow and test |
+| Runtime connection | Verified |
+| Development seed categories | 5 |
+| Automated integration tests | 22/22 passed |
+
+The database foundation supports the subsequent implementation
+of authentication, food listings, partial reservations,
+pickup verification and collection workflows.
+
+Application-level authorization, concurrent reservation
+protection and complete transactional business workflows
+remain under development.
 
 ## Deployment
 
