@@ -345,6 +345,7 @@ Configure the local MySQL databases and database accounts, then replace the plac
 Never commit `.env` or `.env.test`.
 
 See the [Database Implementation Guide](docs/development/02-database-implementation.md) for database configuration details.
+- [Frontend Foundation Implementation](docs/development/03-frontend-foundation.md)
 
 ### 4. Initialize the Database
 
@@ -534,6 +535,7 @@ See the following reports for detailed verification results:
 
 - [Development Environment Testing Report](docs/testing/01-development-environment-testing.md)
 - [Database Integration Testing Report](docs/testing/02-database-integration-testing.md)
+- [Frontend Foundation Testing Report](docs/testing/03-frontend-foundation-testing.md)
 
 ## Implemented Database Foundation
 

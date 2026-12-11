@@ -1,57 +1,41 @@
-export interface HealthResponse {
-  success: true;
-  data: {
-    status: "ok";
-  };
-}
 
-const REQUEST_TIMEOUT_MS = 5000;
+import { z } from "zod";
+import { apiClient } from "./api-client";
+import { ApiError } from "./api-error";
 
-function isHealthResponse(value: unknown): value is HealthResponse {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
+const healthResponseSchema = z.object({
+  success: z.literal(true),
 
-  if (!("success" in value) || value.success !== true) {
-    return false;
-  }
+  data: z.object({
+    status: z.literal("ok"),
+  }),
+});
 
-  if (!("data" in value)) {
-    return false;
-  }
-
-  const data = value.data;
-
-  return (
-    typeof data === "object" &&
-    data !== null &&
-    "status" in data &&
-    data.status === "ok"
-  );
-}
+export type HealthResponse =
+  z.infer<typeof healthResponseSchema>;
 
 export async function getHealth(
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<HealthResponse> {
-  const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  const response = await apiClient.get<unknown>(
+    "/health",
+    {
+      signal,
+      timeout: 5000,
+    },
+  );
 
-  const requestSignal = signal
-    ? AbortSignal.any([signal, timeoutSignal])
-    : timeoutSignal;
+  const result = healthResponseSchema.safeParse(
+    response.data,
+  );
 
-  const response = await fetch("/api/v1/health", {
-    signal: requestSignal,
-  });
-
-  if (!response.ok) {
-    throw new Error(`API request failed: ${response.status}`);
+  if (!result.success) {
+    throw new ApiError({
+      kind: "unexpected",
+      code: "INVALID_API_RESPONSE",
+      message: "The server returned an unexpected response.",
+    });
   }
 
-  const data: unknown = await response.json();
-
-  if (!isHealthResponse(data)) {
-    throw new Error("Invalid health API response.");
-  }
-
-  return data;
+  return result.data;
 }
