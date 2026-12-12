@@ -13,34 +13,50 @@ software solution.
 
 ## Project Status
 
-**Current Phase:** Engineering Foundation
+**Current Phase:** Engineering Foundation — Final Integration
 
-FoodLoop is currently under active development.
+FoodLoop is currently under active development using an Agile-inspired, AI-assisted software engineering workflow.
 
 ### Completed Engineering Activities
 
 - Requirements engineering and MVP definition.
-- GitHub repository and project management setup.
-- Product backlog creation and sprint planning.
+- GitHub repository, product backlog and sprint planning.
 - System architecture and database design.
-- React and TypeScript frontend initialization.
-- Express and TypeScript backend initialization.
-- Versioned REST API foundation.
-- Frontend–backend communication.
-- Lockfile-based dependency installation verification.
-- Initial integration and regression testing.
-- AI-assisted code review and developer-verified corrections.
-- Runtime health response validation and a five-second request timeout.
-- Centralized JSON error handling for malformed and oversized requests.
-- Post-review static checks and nine manual resilience/regression tests.
+- Development environment configuration.
+- MySQL database implementation and version-controlled migrations.
+- Prisma ORM and isolated database environments.
+- Responsive React and TypeScript frontend foundation.
+- Reusable UI components and application layouts.
+- Protected routing and role-based navigation infrastructure.
+- Versioned Express REST API foundation.
+- Standardized API responses and centralized error handling.
+- Runtime environment and request validation.
+- Baseline HTTP security controls and API rate limiting.
+- Structured logging and request correlation.
+- Database startup and shutdown lifecycle integration.
+- Automated unit, HTTP integration and database testing.
+- Frontend and backend regression verification.
+- Technical implementation and testing documentation.
 
 ### Current Development Activities
 
-- Final documentation and pull request review for TECH-001; merge pending.
-- Preparation for MySQL database and Prisma ORM implementation.
+- Final acceptance review and repository integration of TECH-005.
+- Completion of M0 — Engineering Foundation.
+- Preparation for M1 — Authentication and Accounts.
 
-The project is being developed incrementally using an
-Agile-inspired, AI-assisted software engineering workflow.
+### Engineering Verification Summary
+
+| Test Category | Passed | Total |
+|---|---:|---:|
+| Frontend automated tests | 60 | 60 |
+| Backend unit tests | 22 | 22 |
+| HTTP integration tests | 40 | 40 |
+| Database integration tests | 22 | 22 |
+| Total | 144 | 144 |
+
+All executed automated regression tests passed.
+
+The test pass rate does not represent complete code coverage or production readiness.
 
 ## Problem Statement
 
@@ -103,25 +119,35 @@ availability, reservations and collection efficiently.
 |---|---|---|
 | Frontend | React 19.3.1 | Implemented |
 | Language | TypeScript 6.0.3 | Implemented |
-| Styling | Tailwind CSS | Planned |
+| Styling | Tailwind CSS 4.3.5 | Implemented |
 | Build Tool | Vite 8.4.1 | Implemented |
+| Client Routing | React Router | Implemented |
+| Server State | TanStack Query | Implemented |
+| HTTP Client | Axios | Implemented |
+| Form Infrastructure | React Hook Form | Available |
+| Runtime Validation | Zod 4.6.7 | Implemented |
 | Backend Runtime | Node.js 22.20.0 | Implemented |
 | Backend Framework | Express 5.3.0 | Implemented |
-| Database | MySQL 9.6.0 | Installed locally |
-| ORM | Prisma | Planned |
-| API | RESTful API | Initial foundation implemented |
+| Database | MySQL 9.6.0 | Implemented |
+| ORM | Prisma 7.10.1 | Implemented |
+| API | RESTful API | Foundation implemented |
+| HTTP Security | Helmet 9.0.0 | Implemented |
+| Rate Limiting | Express Rate Limit 8.7.6 | Implemented |
+| Structured Logging | Pino 10.4.0 | Implemented |
 | Version Control | Git | In use |
 | Repository Hosting | GitHub | In use |
 | Project Management | GitHub Projects | In use |
 | Code Quality | ESLint | Frontend configured |
 | API Testing | Postman | Planned |
-| Unit Testing | Vitest | Planned |
-| Integration Testing | Supertest | Planned |
+| Frontend Testing | Vitest 5.1.2 | Implemented |
+| Component Testing | React Testing Library | Implemented |
+| Backend Unit Testing | Node.js Test Runner | Implemented |
+| HTTP Integration Testing | Supertest 7.3.2 | Implemented |
+| Database Testing | Node.js Test Runner and Prisma | Implemented |
 | End-to-End Testing | Playwright | Planned |
 | CI/CD | GitHub Actions | Planned |
 
-Exact dependency versions are maintained in the respective
-package-lock.json files.
+Exact dependency versions are maintained in the respective package-lock.json files.
 
 ## System Architecture
 
@@ -129,47 +155,81 @@ FoodLoop follows a modular three-tier architecture.
 
 | Layer | Responsibility | Implementation Status |
 |---|---|---|
-| Presentation | React frontend and user interaction | Initial foundation implemented |
-| Application | Express REST API and business logic | Initial foundation implemented |
-| Data | Prisma ORM and MySQL database | Designed; implementation pending |
+| Presentation | React frontend and user interaction | Foundation implemented |
+| Application | Express REST API and business logic | Foundation implemented |
+| Data | Prisma ORM and MySQL database | Foundation implemented |
 
-### Current Application Communication
+### Application Architecture
+
+    React Frontend
+          |
+          | HTTP / JSON
+          v
+    Express REST API
+          |
+          v
+    Middleware and Module Routes
+          |
+          v
+    Controllers and Business Services
+          |
+          v
+    Prisma ORM
+          |
+          v
+    MySQL Database
+
+The architecture maintains separation of responsibilities between presentation, application and data access layers.
+
+### Implemented Frontend Foundation
+
+- Shared public and dashboard layouts.
+- Responsive desktop and mobile navigation.
+- Reusable UI and feedback components.
+- Protected routing infrastructure.
+- Role-based navigation.
+- Centralized HTTP client and API error normalization.
+- Server-state management infrastructure.
+
+### Implemented Backend Foundation
+
+- Independent Express application configuration.
+- Versioned REST API routing.
+- Runtime environment and request validation.
+- Standardized success and error responses.
+- Centralized error handling.
+- HTTP security headers and baseline rate limiting.
+- Structured logging and request correlation.
+- Modular health endpoint.
+- Database connection and server lifecycle management.
+
+### Implemented Data Foundation
+
+- MySQL relational database.
+- Prisma schema and generated client.
+- Version-controlled database migrations.
+- Database constraints and indexes.
+- Separate development, shadow and test environments.
+- Restricted runtime database account.
+- Repeatable development seed operations.
+
+### Local Development Communication
 
     React Frontend (Port 5173)
               |
-              | HTTP / JSON
               v
     Vite Development Proxy
               |
               v
     Express REST API (Port 5000)
 
-### Target Application Architecture
+The backend establishes its initial database connection before accepting normal HTTP requests.
 
-    React Frontend
-          |
-          | REST API
-          v
-    Express Backend
-          |
-          | Prisma ORM
-          v
-    MySQL Database
+The public health endpoint verifies application liveness only and does not perform a database readiness check.
 
-The architecture is designed to maintain separation of
-concerns, testability, scalability and maintainability.
+Business services, authentication and complete domain-specific workflows will be implemented during subsequent milestones.
 
-The MySQL database foundation, Prisma schema, version-controlled
-migrations and reusable runtime database client have been implemented.
-
-Database connectivity has been independently verified using
-a restricted application account.
-
-Backend server lifecycle integration and business modules
-will be implemented during subsequent development stages.
-
-See the [High-Level Design](docs/architecture/01-high-level-design.md)
-for the complete architectural design.
+See the [High-Level Design](docs/architecture/01-high-level-design.md) for the complete architectural design.
 
 ## Key Engineering Focus Areas
 
@@ -232,6 +292,8 @@ inside the `docs/` directory.
 | [Development Environment Testing](docs/testing/01-development-environment-testing.md) | Manual integration tests, regression results, quality verification and resolved development issues |
 | [Frontend Foundation Implementation](docs/development/03-frontend-foundation.md) | Frontend architecture, application providers, routing, reusable components, API communication and responsive layouts |
 | [Frontend Foundation Testing](docs/testing/03-frontend-foundation-testing.md) | Automated frontend tests, regression verification, responsive acceptance testing and implementation limitations |
+| [Backend Foundation Implementation](docs/development/04-backend-foundation.md) | Backend architecture, runtime validation, middleware, API contracts, security controls and server lifecycle management |
+| [Backend Foundation Testing](docs/testing/04-backend-foundation-testing.md) | Backend unit tests, HTTP integration tests, regression results, runtime verification and testing limitations |
 
 
 ## Development Methodology
@@ -271,20 +333,69 @@ code quality, security and system correctness.
 
 ## Development Roadmap
 
+### M0 — Engineering Foundation
+
 - [x] Requirements engineering
 - [x] Repository and project management setup
 - [x] System architecture and database design
 - [x] Development environment initialization
 - [x] Database implementation and migrations
-- [ ] Frontend foundation
-- [ ] Backend foundation
-- [ ] Authentication and authorization
-- [ ] Donor functionality
-- [ ] Receiver functionality
-- [ ] Shared functionality
-- [ ] Security and automated testing
-- [ ] Deployment and CI/CD
+- [x] Frontend foundation
+- [x] Backend foundation implementation and verification
+- [ ] Final backend repository integration
+
+### M1 — Authentication and Accounts
+
+- [ ] Account registration
+- [ ] Login and logout
+- [ ] Secure session management
+- [ ] Authentication and authorization middleware
+- [ ] Profile management
+- [ ] Frontend authentication integration
+
+### M2 — Food Listings and Discovery
+
+- [ ] Donor dashboard
+- [ ] Food listing creation and management
+- [ ] Receiver dashboard
+- [ ] Food discovery and filtering
+- [ ] Food listing details
+
+### M3 — Claims and Inventory
+
+- [ ] Partial quantity reservations
+- [ ] Claim management
+- [ ] Claim cancellation
+- [ ] Transactional inventory management
+- [ ] Concurrent reservation protection
+
+### M4 — Pickup and Collection
+
+- [ ] Pickup code generation
+- [ ] Pickup verification
+- [ ] Collection confirmation
+- [ ] Listing and claim expiry handling
+
+### M5 — Platform Enhancements
+
+- [ ] In-app notifications
+- [ ] Additional prioritized platform features
+
+### M6 — Quality Assurance and Deployment
+
+- [ ] End-to-end workflow testing
+- [ ] Security verification
+- [ ] Accessibility and responsive verification
+- [ ] Performance testing
+- [ ] CI/CD pipeline
+- [ ] Application deployment
+
+### M7 — Documentation and Portfolio Release
+
 - [ ] Final technical documentation
+- [ ] Software engineering case study
+- [ ] Application demonstration
+- [ ] Portfolio release
 
 ## Installation and Setup
 
@@ -393,13 +504,34 @@ Frontend URL: http://localhost:5173
 
 ### 7. Verify Application Communication
 
-Open http://localhost:5173 in a browser.
+Open the frontend application in a browser:
 
-The temporary development integration screen displays
-the frontend and backend connection status.
+    http://localhost:5173
 
-For detailed instructions, see the
-[Local Development Setup Guide](docs/development/01-local-development-setup.md).
+The public FoodLoop landing page should be displayed.
+
+To verify the backend API directly, execute the following from Terminal 03 — Git & Testing:
+
+    curl.exe -i http://127.0.0.1:5000/api/v1/health
+
+To verify communication through the frontend development proxy:
+
+    curl.exe -i http://localhost:5173/api/v1/health
+
+Both requests should return HTTP 200 and the following JSON response:
+
+    {
+      "success": true,
+      "data": {
+        "status": "ok"
+      }
+    }
+
+The response includes a server-generated request identifier and baseline HTTP security headers.
+
+The current application contains frontend and backend foundations. Complete account and food redistribution workflows are not yet implemented.
+
+For detailed instructions, see the [Local Development Setup Guide](docs/development/01-local-development-setup.md).
 
 ## API Documentation
 
@@ -438,69 +570,91 @@ for the complete planned API contract.
 
 ## Testing
 
-FoodLoop uses incremental verification throughout the
-software development lifecycle.
+FoodLoop uses incremental verification throughout the software development lifecycle.
+
+### Automated Test Results
+
+| Test Category | Total | Passed | Failed |
+|---|---:|---:|---:|
+| Frontend automated tests | 60 | 60 | 0 |
+| Backend unit tests | 22 | 22 | 0 |
+| HTTP integration tests | 40 | 40 | 0 |
+| Database integration tests | 22 | 22 | 0 |
+| Total | 144 | 144 | 0 |
+
+Latest foundation regression verification: 12 December 2026.
+
+Repeated test executions are not counted as additional distinct test cases.
 
 ### Current Quality Verification
 
 | Verification | Result |
 |---|---|
-| Frontend dependency installation | PASS |
-| Backend dependency installation | PASS |
-| Frontend production build | PASS |
 | Frontend ESLint | PASS |
-| Backend TypeScript typecheck | PASS |
+| Frontend TypeScript compilation | PASS |
+| Frontend production build | PASS |
+| Backend TypeScript compilation | PASS |
+| Backend test TypeScript compilation | PASS |
+| Prisma TypeScript compilation | PASS |
 | Backend production build | PASS |
-| Compiled backend execution | PASS |
-| Initial manual integration tests | 4/4 PASS |
-| Pre-review final regression tests | 5/5 PASS |
-| Post-review manual regression and resilience tests | 9/9 PASS |
-| Distinct manual test cases across both cycles | 14/14 PASS |
-| Post-review build, lint and type checks | 4/4 PASS |
-| Node.js engine metadata in both lockfiles | PASS |
-| API contract alignment | PASS |
-| Prisma schema validation | PASS |
-| Development database migration | PASS |
-| Test database migration | PASS |
-| Prisma-supported schema comparison | No difference detected |
+| Prisma client generation | PASS |
+| Development database migration status | Up to date |
+| Test database migration status | Up to date |
 | Runtime database connectivity | PASS |
-| UTC database session configuration | PASS |
-| Development seed repeatability | PASS |
-| Automated database integration tests | 22/22 PASS |
-| Automated test repeatability | Two successful executions |
-| Test fixture cleanup | 13/13 application tables empty |
-| Integration test TypeScript compilation | PASS |
-| Prisma seed TypeScript compilation | PASS |
-| Full npm dependency audit | 0 vulnerabilities reported |
-| Production npm dependency audit | 0 vulnerabilities reported |
+| Database session timezone | UTC |
+| Frontend automated tests | 60/60 PASS |
+| Backend automated tests | 62/62 PASS |
+| Database integration tests | 22/22 PASS |
+| Frontend responsive dashboard verification | 10/10 manual checks passed |
+| Compiled backend startup | PASS |
+| Direct Node.js graceful shutdown | PASS |
+| Application port cleanup | PASS |
+| Frontend full dependency audit | 0 vulnerabilities reported |
+| Frontend production dependency audit | 0 vulnerabilities reported |
+| Backend full dependency audit | 0 vulnerabilities reported |
+| Backend production dependency audit | 0 vulnerabilities reported |
 
-### Quality Commands
+Responsive dashboard verification used simulated authenticated user states. Full authenticated browser workflows remain pending.
 
-Stop the development servers before running these checks.
+### Frontend Testing
 
-Terminal 01 — Frontend Server (`frontend/`):
+Frontend automated tests use Vitest and React Testing Library.
 
-```powershell
-npm run build
-npm run lint
-```
+The implemented suite covers:
 
-Terminal 02 — Backend Server (`backend/`):
+- Application routing.
+- Protected route behavior.
+- API client configuration.
+- API error normalization.
+- Health service response validation.
+- Reusable UI components.
+- Loading, empty and error states.
+- Testing environment verification.
 
-npm run typecheck
-npm run typecheck:tests
-npm run typecheck:prisma
-npm run build
-npm run test:db:connection
-npm run test:db:integrity
-npm audit
-npm audit --omit=dev
+### Backend Testing
 
-### Implemented Automated Testing
+Backend automated tests use the Node.js built-in test runner and Supertest.
 
-Database integration testing is implemented using the Node.js built-in test runner, TypeScript, Prisma and a dedicated MySQL test database.
+The implemented suite covers:
 
-The current suite contains 22 automated integration tests covering:
+- Environment configuration.
+- Application error abstraction.
+- Server startup and shutdown lifecycle.
+- API routing and health responses.
+- Request correlation.
+- HTTP security headers.
+- Request body, parameter and query validation.
+- Standardized API response structures.
+- Centralized error handling.
+- Baseline rate limiting.
+
+Middleware integration tests use controlled test routes and do not represent completed business endpoints.
+
+### Database Testing
+
+Database integration tests use Prisma and a dedicated MySQL test database.
+
+The implemented suite covers:
 
 - Relational integrity and foreign key enforcement.
 - Unique constraints.
@@ -511,33 +665,71 @@ The current suite contains 22 automated integration tests covering:
 - Transaction rollback.
 - Test database isolation.
 
-All 22 tests passed in two consecutive executions.
+### Quality Commands
 
-All 13 application tables in the test database contained zero records following execution.
+Stop both application servers before executing regression checks.
+
+#### Terminal 01 — Frontend Server
+
+Execute from the frontend directory:
+
+    npm run lint
+    npm run typecheck
+    npm run build
+    npx vitest run
+    npm audit
+    npm audit --omit=dev
+
+#### Terminal 02 — Backend Server
+
+Execute from the backend directory:
+
+    npm run typecheck
+    npm run typecheck:tests
+    npm run typecheck:prisma
+    npm run build
+
+Execute the backend automated tests using PowerShell:
+
+    $env:NODE_ENV = "test"
+    npm test
+    Remove-Item Env:NODE_ENV
+
+Execute database verification with MySQL running and the required databases configured:
+
+    npm run test:db:connection
+    npm run db:status
+    npm run db:test:status
+    npm run test:db:integrity
+
+Execute dependency audits:
+
+    npm audit
+    npm audit --omit=dev
 
 ### Planned Additional Testing
 
-- Unit testing using Vitest.
-- API integration testing using Supertest.
-- End-to-end testing using Playwright.
-- Concurrent reservation and transactional workflow testing.
-- Security and authorization testing.
-- Accessibility and responsive interface testing.
+- Authentication and authorization testing.
+- Session and CSRF security testing.
+- Concurrent reservation workflow testing.
+- Complete transactional business workflow testing.
+- Browser-based end-to-end testing using Playwright.
+- Comprehensive accessibility testing.
 - Performance and load testing.
-
-The development environment testing results include developer-executed manual tests and CLI verification.
-
-The database integration results represent automated tests against a real MySQL database.
+- Production deployment verification.
+- Formal code coverage measurement.
+- Independent clean-clone verification.
 
 A 100% test pass rate does not represent 100% code coverage.
 
-Independent clean-clone verification and formal code coverage measurement remain pending.
+Dependency audits do not establish complete application security.
 
-See the following reports for detailed verification results:
+### Testing Reports
 
 - [Development Environment Testing Report](docs/testing/01-development-environment-testing.md)
 - [Database Integration Testing Report](docs/testing/02-database-integration-testing.md)
 - [Frontend Foundation Testing Report](docs/testing/03-frontend-foundation-testing.md)
+- [Backend Foundation Testing Report](docs/testing/04-backend-foundation-testing.md)
 
 ## Implemented Database Foundation
 

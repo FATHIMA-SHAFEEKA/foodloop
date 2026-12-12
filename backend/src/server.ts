@@ -1,30 +1,106 @@
+
 import app from "./app.js";
+
 import { env } from "./config/env.js";
 
-const server = app.listen(env.port, env.host, () => {
-  console.log("FoodLoop API started successfully.");
-  console.log(`Environment: ${env.nodeEnv}`);
-  console.log(`Server: http://${env.host}:${env.port}`);
-  console.log(
-    `Health: http://${env.host}:${env.port}/api/v1/health`
+import {
+  connectDatabase,
+  disconnectDatabase,
+} from "./database/prisma.js";
+
+import {
+  startServer,
+} from "./lifecycle/server-lifecycle.js";
+
+import { logger } from "./utils/logger.js";
+
+async function main(): Promise<void> {
+  logger.info("Starting FoodLoop API");
+
+  const lifecycle = await startServer({
+    app,
+    host: env.host,
+    port: env.port,
+    shutdownTimeoutMs: env.shutdownTimeoutMs,
+
+    connect: async () => {
+      await connectDatabase();
+
+      logger.info(
+        "Database connection established",
+      );
+    },
+
+    disconnect: async () => {
+      await disconnectDatabase();
+
+      logger.info(
+        "Database connection closed",
+      );
+    },
+  });
+
+  logger.info(
+    {
+      host: env.host,
+      port: env.port,
+    },
+    "FoodLoop API started successfully",
   );
-});
 
-server.on("error", (error: Error) => {
-  console.error("Failed to start FoodLoop API:", error.message);
-  process.exitCode = 1;
-});
+  let stopping = false;
 
-function shutdown(): void {
-  console.log("Shutting down FoodLoop API...");
-
-  server.close((error) => {
-    if (error) {
-      console.error("Shutdown failed:", error.message);
-      process.exitCode = 1;
+  async function stop(
+    signal: string,
+    exitCode = 0,
+  ): Promise<void> {
+    if (stopping) {
+      return;
     }
+
+    stopping = true;
+
+    logger.info(
+      { signal },
+      "Shutting down FoodLoop API",
+    );
+
+    try {
+      await lifecycle.shutdown();
+
+      logger.info(
+        "FoodLoop API shutdown completed",
+      );
+
+      process.exitCode = exitCode;
+    } catch {
+      logger.error(
+        "FoodLoop API shutdown failed",
+      );
+
+      process.exit(1);
+    }
+  }
+
+  process.once("SIGINT", () => {
+    void stop("SIGINT");
+  });
+
+  process.once("SIGTERM", () => {
+    void stop("SIGTERM");
+  });
+
+  lifecycle.server.on("error", () => {
+    logger.error("HTTP server error");
+
+    void stop("SERVER_ERROR", 1);
   });
 }
 
-process.once("SIGINT", shutdown);
-process.once("SIGTERM", shutdown);
+main().catch(() => {
+  logger.fatal(
+    "FoodLoop API startup failed. Check application and database configuration.",
+  );
+
+  process.exit(1);
+});

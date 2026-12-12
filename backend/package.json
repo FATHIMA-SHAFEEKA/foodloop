@@ -19,7 +19,10 @@
     "db:test:migrate": "prisma migrate deploy --config prisma.test.config.ts",
     "db:test:status": "prisma migrate status --config prisma.test.config.ts",
     "test:db:integrity": "tsx --test tests/integration/database-integrity.test.ts",
-    "pretest:db:integrity": "npm run db:generate"
+    "pretest:db:integrity": "npm run db:generate",
+    "test:unit": "tsx --test tests/unit/*.test.ts",
+    "test:api": "tsx --test tests/integration/api-foundation.test.ts tests/integration/middleware.test.ts",
+    "test": "npm run test:unit && npm run test:api"
   },
   "keywords": [],
   "author": "",
@@ -28,12 +31,18 @@
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.7",
+    "@types/supertest": "7.2.1",
     "prisma": "7.10.1",
+    "supertest": "7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   },

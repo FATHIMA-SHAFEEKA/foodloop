@@ -1,14 +1,11 @@
+
 import { Router } from "express";
+
+import healthRouter from
+  "../modules/health/health.routes.js";
 
 const router = Router();
 
-router.get("/health", (_req, res) => {
-  res.status(200).json({
-    success: true,
-    data: {
-      status: "ok",
-    },
-  });
-});
+router.use("/health", healthRouter);
 
 export default router;
