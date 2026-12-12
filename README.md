@@ -230,6 +230,9 @@ inside the `docs/` directory.
 |---|---|
 | [Local Development Setup](docs/development/01-local-development-setup.md) | Development tools, dependency installation, environment configuration and startup instructions |
 | [Development Environment Testing](docs/testing/01-development-environment-testing.md) | Manual integration tests, regression results, quality verification and resolved development issues |
+| [Frontend Foundation Implementation](docs/development/03-frontend-foundation.md) | Frontend architecture, application providers, routing, reusable components, API communication and responsive layouts |
+| [Frontend Foundation Testing](docs/testing/03-frontend-foundation-testing.md) | Automated frontend tests, regression verification, responsive acceptance testing and implementation limitations |
+
 
 ## Development Methodology
 
@@ -534,6 +537,7 @@ See the following reports for detailed verification results:
 
 - [Development Environment Testing Report](docs/testing/01-development-environment-testing.md)
 - [Database Integration Testing Report](docs/testing/02-database-integration-testing.md)
+- [Frontend Foundation Testing Report](docs/testing/03-frontend-foundation-testing.md)
 
 ## Implemented Database Foundation
 
