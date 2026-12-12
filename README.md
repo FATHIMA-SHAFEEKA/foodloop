@@ -230,6 +230,9 @@ inside the `docs/` directory.
 |---|---|
 | [Local Development Setup](docs/development/01-local-development-setup.md) | Development tools, dependency installation, environment configuration and startup instructions |
 | [Development Environment Testing](docs/testing/01-development-environment-testing.md) | Manual integration tests, regression results, quality verification and resolved development issues |
+| [Frontend Foundation Implementation](docs/development/03-frontend-foundation.md) | Frontend architecture, application providers, routing, reusable components, API communication and responsive layouts |
+| [Frontend Foundation Testing](docs/testing/03-frontend-foundation-testing.md) | Automated frontend tests, regression verification, responsive acceptance testing and implementation limitations |
+
 
 ## Development Methodology
 
@@ -345,7 +348,6 @@ Configure the local MySQL databases and database accounts, then replace the plac
 Never commit `.env` or `.env.test`.
 
 See the [Database Implementation Guide](docs/development/02-database-implementation.md) for database configuration details.
-- [Frontend Foundation Implementation](docs/development/03-frontend-foundation.md)
 
 ### 4. Initialize the Database
 
