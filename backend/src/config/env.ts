@@ -1,18 +1,71 @@
+
 import "dotenv/config";
+import { z } from "zod";
 
-const port = Number(process.env.PORT ?? "5000");
-const nodeEnv = process.env.NODE_ENV ?? "development";
+const environmentSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
 
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error("PORT must be a valid port number.");
-}
+  HOST: z.string().trim().min(1).default("127.0.0.1"),
 
-if (!["development", "test", "production"].includes(nodeEnv)) {
-  throw new Error("Invalid NODE_ENV value.");
-}
+  PORT: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(65535)
+    .default(5000),
 
-export const env = Object.freeze({
-  port,
-  nodeEnv,
-  host: process.env.HOST ?? "127.0.0.1",
+  SHUTDOWN_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(1000)
+    .max(60000)
+    .default(10000),
+
+  LOG_LEVEL: z
+    .enum([
+      "fatal",
+      "error",
+      "warn",
+      "info",
+      "debug",
+      "trace",
+      "silent",
+    ])
+    .default("info"),
 });
+
+export function parseEnvironment(
+  input: NodeJS.ProcessEnv,
+) {
+  const result = environmentSchema.safeParse(input);
+
+  if (!result.success) {
+    const invalidFields = [
+      ...new Set(
+        result.error.issues.map((issue) =>
+          issue.path.join("."),
+        ),
+      ),
+    ];
+
+    throw new Error(
+      `Invalid application environment configuration: ${invalidFields.join(", ")}`,
+    );
+  }
+
+  const config = result.data;
+
+  return Object.freeze({
+    nodeEnv: config.NODE_ENV,
+    host: config.HOST,
+    port: config.PORT,
+    shutdownTimeoutMs: config.SHUTDOWN_TIMEOUT_MS,
+    logLevel: config.LOG_LEVEL,
+    isProduction: config.NODE_ENV === "production",
+    isTest: config.NODE_ENV === "test",
+  });
+}
+
+export const env = parseEnvironment(process.env);
