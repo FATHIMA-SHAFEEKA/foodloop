@@ -13,7 +13,7 @@ software solution.
 
 ## Project Status
 
-**Current Phase:** Engineering Foundation — Final Integration
+**Current Phase:** M1 — Authentication & Accounts
 
 FoodLoop is currently under active development using an Agile-inspired, AI-assisted software engineering workflow.
 
@@ -37,24 +37,33 @@ FoodLoop is currently under active development using an Agile-inspired, AI-assis
 - Automated unit, HTTP integration and database testing.
 - Frontend and backend regression verification.
 - Technical implementation and testing documentation.
+- Successful repository integration of all five engineering foundation tasks.
+- Formal completion and closure of M0 — Engineering Foundation on December 12, 2026.
+- Implementation and verification of US-001 — Public Landing Page.
+- Explicit donor and receiver account role presentation.
+- Dedicated landing page acceptance testing and responsive verification.
 
 ### Current Development Activities
 
-- Final acceptance review and repository integration of TECH-005.
-- Completion of M0 — Engineering Foundation.
-- Preparation for M1 — Authentication and Accounts.
+- Implementation of secure account registration and login functionality.
+- Implementation of database-backed authentication sessions.
+- Development of authentication, authorization and CSRF protection controls.
+- Frontend authentication integration and profile management.
+- Authentication-related automated testing and security verification.
 
 ### Engineering Verification Summary
 
 | Test Category | Passed | Total |
 |---|---:|---:|
-| Frontend automated tests | 60 | 60 |
+| Frontend automated tests | 70 | 70 |
 | Backend unit tests | 22 | 22 |
 | HTTP integration tests | 40 | 40 |
 | Database integration tests | 22 | 22 |
-| Total | 144 | 144 |
+| Total | 154 | 154 |
 
 All executed automated regression tests passed.
+
+The cumulative results combine frontend verification completed on December 13, 2026, with backend and database foundation verification completed on December 12, 2026.
 
 The test pass rate does not represent complete code coverage or production readiness.
 
@@ -294,6 +303,8 @@ inside the `docs/` directory.
 | [Frontend Foundation Testing](docs/testing/03-frontend-foundation-testing.md) | Automated frontend tests, regression verification, responsive acceptance testing and implementation limitations |
 | [Backend Foundation Implementation](docs/development/04-backend-foundation.md) | Backend architecture, runtime validation, middleware, API contracts, security controls and server lifecycle management |
 | [Backend Foundation Testing](docs/testing/04-backend-foundation-testing.md) | Backend unit tests, HTTP integration tests, regression results, runtime verification and testing limitations |
+| [Authentication and Accounts Implementation](docs/development/05-authentication-and-accounts.md) | Public landing page, account management and authentication implementation |
+| [Authentication and Accounts Testing](docs/testing/05-authentication-and-accounts-testing.md) | Acceptance tests, regression results, responsive verification and authentication testing |
 
 
 ## Development Methodology
@@ -335,6 +346,8 @@ code quality, security and system correctness.
 
 ### M0 — Engineering Foundation
 
+**Status:** Completed — December 12, 2026
+
 - [x] Requirements engineering
 - [x] Repository and project management setup
 - [x] System architecture and database design
@@ -342,16 +355,24 @@ code quality, security and system correctness.
 - [x] Database implementation and migrations
 - [x] Frontend foundation
 - [x] Backend foundation implementation and verification
-- [ ] Final backend repository integration
+- [x] Final backend repository integration
+- [x] Engineering foundation milestone closure
+
+All five engineering foundation technical issues have been completed, merged and closed.
 
 ### M1 — Authentication and Accounts
 
+**Status:** In Progress
+
+- [x] Public landing page implementation and verification
 - [ ] Account registration
 - [ ] Login and logout
 - [ ] Secure session management
 - [ ] Authentication and authorization middleware
 - [ ] Profile management
 - [ ] Frontend authentication integration
+- [ ] Authentication security and regression verification
+- [ ] Milestone closure
 
 ### M2 — Food Listings and Discovery
 
@@ -529,7 +550,7 @@ Both requests should return HTTP 200 and the following JSON response:
 
 The response includes a server-generated request identifier and baseline HTTP security headers.
 
-The current application contains frontend and backend foundations. Complete account and food redistribution workflows are not yet implemented.
+The current application contains verified frontend and backend foundations and an implemented public landing page. Account management and food redistribution workflows are under development.
 
 For detailed instructions, see the [Local Development Setup Guide](docs/development/01-local-development-setup.md).
 
@@ -576,13 +597,15 @@ FoodLoop uses incremental verification throughout the software development lifec
 
 | Test Category | Total | Passed | Failed |
 |---|---:|---:|---:|
-| Frontend automated tests | 60 | 60 | 0 |
+| Frontend automated tests | 70 | 70 | 0 |
 | Backend unit tests | 22 | 22 | 0 |
 | HTTP integration tests | 40 | 40 | 0 |
 | Database integration tests | 22 | 22 | 0 |
-| Total | 144 | 144 | 0 |
+| Total | 154 | 154 | 0 |
 
-Latest foundation regression verification: 12 December 2026.
+Latest frontend regression verification: 13 December 2026.
+
+Latest backend and database foundation verification: 12 December 2026.
 
 Repeated test executions are not counted as additional distinct test cases.
 
@@ -602,7 +625,10 @@ Repeated test executions are not counted as additional distinct test cases.
 | Test database migration status | Up to date |
 | Runtime database connectivity | PASS |
 | Database session timezone | UTC |
-| Frontend automated tests | 60/60 PASS |
+| Frontend automated tests | 70/70 PASS |
+| Public landing page acceptance tests | 10/10 PASS (included in frontend total) |
+| Public landing page functional verification | 10/10 manual checks passed |
+| Public landing page responsive verification | 5/5 manual checks passed |
 | Backend automated tests | 62/62 PASS |
 | Database integration tests | 22/22 PASS |
 | Frontend responsive dashboard verification | 10/10 manual checks passed |
@@ -730,6 +756,7 @@ Dependency audits do not establish complete application security.
 - [Database Integration Testing Report](docs/testing/02-database-integration-testing.md)
 - [Frontend Foundation Testing Report](docs/testing/03-frontend-foundation-testing.md)
 - [Backend Foundation Testing Report](docs/testing/04-backend-foundation-testing.md)
+- [Authentication and Accounts Testing Report](docs/testing/05-authentication-and-accounts-testing.md)
 
 ## Implemented Database Foundation
 
