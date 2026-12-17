@@ -1,3 +1,4 @@
+import type { LoginInput } from "./auth-api.types";
 
 export type UserRole = "DONOR" | "RECEIVER";
 
@@ -27,4 +28,7 @@ export type AuthState =
 
 export interface AuthContextValue {
   state: AuthState;
+  login: (input: LoginInput) => Promise<AuthUser>;
+  logout: () => Promise<void>;
+  refreshSession: () => Promise<void>;
 }

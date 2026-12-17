@@ -5,7 +5,14 @@ import {
 } from "react-router-dom";
 
 import { Brand } from "../components/ui/Brand";
-import { useAuth } from "../features/auth/hooks/useAuth";
+
+import {
+  useAuth,
+} from "../features/auth/hooks/useAuth";
+
+import {
+  LogoutControl,
+} from "../features/auth/components/LogoutControl";
 
 import {
   donorNavigation,
@@ -19,7 +26,8 @@ export function DashboardLayout() {
     return null;
   }
 
-  const isDonor = state.user.role === "DONOR";
+  const isDonor =
+    state.user.role === "DONOR";
 
   const navigation = isDonor
     ? donorNavigation
@@ -89,8 +97,8 @@ export function DashboardLayout() {
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 border-b border-border bg-background">
-          <div className="flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <div className="lg:hidden">
+          <div className="flex min-h-16 items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
+            <div className="min-w-0 lg:hidden">
               <Brand />
             </div>
 
@@ -98,9 +106,15 @@ export function DashboardLayout() {
               {workspaceName}
             </p>
 
-            <span className="rounded-pill bg-brand-light px-3 py-1 text-caption font-semibold text-brand">
-              {isDonor ? "Donor" : "Receiver"}
-            </span>
+            <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+              <span className="rounded-pill bg-brand-light px-3 py-1 text-caption font-semibold text-brand">
+                {isDonor
+                  ? "Donor"
+                  : "Receiver"}
+              </span>
+
+              <LogoutControl />
+            </div>
           </div>
         </header>
 

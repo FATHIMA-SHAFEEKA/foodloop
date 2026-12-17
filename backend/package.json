@@ -22,7 +22,9 @@
     "pretest:db:integrity": "npm run db:generate",
     "test:unit": "tsx --test tests/unit/*.test.ts",
     "test:api": "tsx --test tests/integration/api-foundation.test.ts tests/integration/middleware.test.ts",
-    "test": "npm run test:unit && npm run test:api"
+    "test": "npm run test:unit && npm run test:api",
+    "test:auth": "tsx --test tests/integration/auth-environment.test.ts tests/integration/auth-registration.test.ts tests/integration/auth-login.test.ts tests/integration/auth-session.test.ts tests/integration/auth-logout.test.ts tests/integration/auth-profile.test.ts tests/integration/auth-security.test.ts",
+    "pretest:auth": "npm run db:generate"
   },
   "keywords": [],
   "author": "",
@@ -30,6 +32,8 @@
   "dependencies": {
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
+    "argon2": "^0.45.3",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "8.7.6",
@@ -38,6 +42,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.7",
     "@types/supertest": "7.2.1",

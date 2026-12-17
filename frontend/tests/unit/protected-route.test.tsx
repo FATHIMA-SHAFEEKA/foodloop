@@ -1,4 +1,4 @@
-
+import { createAuthContextValue } from "../helpers/auth-context";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -26,7 +26,7 @@ import type {
 
 function renderProtectedRoute(state: AuthState) {
   return render(
-    <AuthContext.Provider value={{ state }}>
+    <AuthContext.Provider value={createAuthContextValue(state)}>
       <MemoryRouter
         initialEntries={["/donor/dashboard"]}
       >

@@ -1,6 +1,6 @@
-
 import express from "express";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
 
 import { env } from "./config/env.js";
 
@@ -37,6 +37,12 @@ app.use(requestIdMiddleware);
 
 app.use(requestLoggerMiddleware);
 
+// Prevent caching of versioned API responses
+app.use("/api/v1", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
+
 // HTTP security headers
 app.use(
   helmet({
@@ -59,6 +65,9 @@ app.use(
     strict: true,
   }),
 );
+
+// Authentication cookie parsing
+app.use(cookieParser());
 
 // Versioned API routes
 app.use("/api/v1", apiRouter);

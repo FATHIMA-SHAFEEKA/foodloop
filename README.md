@@ -45,27 +45,21 @@ FoodLoop is currently under active development using an Agile-inspired, AI-assis
 
 ### Current Development Activities
 
-- Implementation of secure account registration and login functionality.
-- Implementation of database-backed authentication sessions.
-- Development of authentication, authorization and CSRF protection controls.
-- Frontend authentication integration and profile management.
-- Authentication-related automated testing and security verification.
+- Account registration, login, logout, profile management and authentication controls are implemented and locally verified.
+- Implementation, regression testing, documentation and environment template verification are complete. Pull request integration and M1 closure remain pending.
 
 ### Engineering Verification Summary
 
 | Test Category | Passed | Total |
 |---|---:|---:|
-| Frontend automated tests | 70 | 70 |
-| Backend unit tests | 22 | 22 |
+| Frontend automated tests | 164 | 164 |
+| Backend unit tests | 76 | 76 |
 | HTTP integration tests | 40 | 40 |
-| Database integration tests | 22 | 22 |
-| Total | 154 | 154 |
+| Authentication integration tests | 96 | 96 |
+| Database integrity tests | 22 | 22 |
+| **Total** | **398** | **398** |
 
-All executed automated regression tests passed.
-
-The cumulative results combine frontend verification completed on December 13, 2026, with backend and database foundation verification completed on December 12, 2026.
-
-The test pass rate does not represent complete code coverage or production readiness.
+Final frontend regression: December 16, 2026. Final backend regression: December 17, 2026. Authentication manual functional checks: 44/44; responsive checks: 20/20 (developer-reported). Historical landing-page checks are separate. Passing tests do not establish full coverage or production readiness.
 
 ## Problem Statement
 
@@ -133,13 +127,15 @@ availability, reservations and collection efficiently.
 | Client Routing | React Router | Implemented |
 | Server State | TanStack Query | Implemented |
 | HTTP Client | Axios | Implemented |
-| Form Infrastructure | React Hook Form | Available |
+| Form Infrastructure | React Hook Form | Implemented |
 | Runtime Validation | Zod 4.6.7 | Implemented |
 | Backend Runtime | Node.js 22.20.0 | Implemented |
 | Backend Framework | Express 5.3.0 | Implemented |
 | Database | MySQL 9.6.0 | Implemented |
 | ORM | Prisma 7.10.1 | Implemented |
-| API | RESTful API | Foundation implemented |
+| API | RESTful API | Foundation and authentication implemented |
+| Password hashing | Argon2id | Implemented |
+| Cookie parsing | cookie-parser | Implemented |
 | HTTP Security | Helmet 9.0.0 | Implemented |
 | Rate Limiting | Express Rate Limit 8.7.6 | Implemented |
 | Structured Logging | Pino 10.4.0 | Implemented |
@@ -236,7 +232,7 @@ The backend establishes its initial database connection before accepting normal 
 
 The public health endpoint verifies application liveness only and does not perform a database readiness check.
 
-Business services, authentication and complete domain-specific workflows will be implemented during subsequent milestones.
+Authentication and account services are implemented using database-backed opaque sessions, Argon2id password hashing, session-bound CSRF tokens, trusted-origin validation and server-side role authorization. The frontend restores sessions, protects routes and manages private query state. Food listing, claims and collection workflows remain planned.
 
 See the [High-Level Design](docs/architecture/01-high-level-design.md) for the complete architectural design.
 
@@ -306,6 +302,15 @@ inside the `docs/` directory.
 | [Authentication and Accounts Implementation](docs/development/05-authentication-and-accounts.md) | Public landing page, account management and authentication implementation |
 | [Authentication and Accounts Testing](docs/testing/05-authentication-and-accounts-testing.md) | Acceptance tests, regression results, responsive verification and authentication testing |
 
+## Software Engineering Case Study
+
+FoodLoop maintains an incremental engineering case study
+documenting technical decisions, implementation challenges,
+testing outcomes and engineering reflections.
+
+- [Engineering Case Study](docs/case-study/README.md)
+- [Project and Engineering Foundation](docs/case-study/01-project-and-engineering-foundation.md)
+- [Authentication and Accounts](docs/case-study/02-authentication-and-accounts.md)
 
 ## Development Methodology
 
@@ -362,16 +367,16 @@ All five engineering foundation technical issues have been completed, merged and
 
 ### M1 — Authentication and Accounts
 
-**Status:** In Progress
+**Status:** In Progress — implementation verified, integration pending
 
 - [x] Public landing page implementation and verification
-- [ ] Account registration
-- [ ] Login and logout
-- [ ] Secure session management
-- [ ] Authentication and authorization middleware
-- [ ] Profile management
-- [ ] Frontend authentication integration
-- [ ] Authentication security and regression verification
+- [x] Account registration
+- [x] Login and logout
+- [x] Secure session management
+- [x] Authentication and authorization middleware
+- [x] Profile management
+- [x] Frontend authentication integration
+- [x] Authentication security and regression verification
 - [ ] Milestone closure
 
 ### M2 — Food Listings and Discovery
@@ -550,7 +555,7 @@ Both requests should return HTTP 200 and the following JSON response:
 
 The response includes a server-generated request identifier and baseline HTTP security headers.
 
-The current application contains verified frontend and backend foundations and an implemented public landing page. Account management and food redistribution workflows are under development.
+The current application contains verified frontend and backend foundations, public landing page and account management. Food redistribution workflows remain under development.
 
 For detailed instructions, see the [Local Development Setup Guide](docs/development/01-local-development-setup.md).
 
@@ -562,11 +567,18 @@ Local base URL:
 
     http://127.0.0.1:5000/api/v1
 
-### Currently Implemented Endpoint
+### Currently Implemented Endpoints
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
 | GET | /health | Public | Verify API liveness |
+| POST | /auth/register | Public, trusted origin | Register account |
+| POST | /auth/login | Public, trusted origin | Authenticate |
+| GET | /auth/me | Authenticated | Current account |
+| GET | /auth/csrf-token | Authenticated | Session-bound CSRF token |
+| POST | /auth/logout | Trusted origin; CSRF for active session | Sign out |
+| GET | /me/profile | Authenticated | Own profile |
+| PATCH | /me/profile | Authenticated, CSRF, trusted origin | Update own profile |
 
 Example request:
 
@@ -597,50 +609,24 @@ FoodLoop uses incremental verification throughout the software development lifec
 
 | Test Category | Total | Passed | Failed |
 |---|---:|---:|---:|
-| Frontend automated tests | 70 | 70 | 0 |
-| Backend unit tests | 22 | 22 | 0 |
+| Frontend automated tests | 164 | 164 | 0 |
+| Backend unit tests | 76 | 76 | 0 |
 | HTTP integration tests | 40 | 40 | 0 |
-| Database integration tests | 22 | 22 | 0 |
-| Total | 154 | 154 | 0 |
+| Authentication integration tests | 96 | 96 | 0 |
+| Database integrity tests | 22 | 22 | 0 |
+| **Total** | **398** | **398** | **0** |
 
-Latest frontend regression verification: 13 December 2026.
-
-Latest backend and database foundation verification: 12 December 2026.
-
-Repeated test executions are not counted as additional distinct test cases.
+Latest frontend regression: 16 December 2026. Latest backend regression: 17 December 2026. Repeated executions are not counted as additional distinct tests.
 
 ### Current Quality Verification
 
-| Verification | Result |
-|---|---|
-| Frontend ESLint | PASS |
-| Frontend TypeScript compilation | PASS |
-| Frontend production build | PASS |
-| Backend TypeScript compilation | PASS |
-| Backend test TypeScript compilation | PASS |
-| Prisma TypeScript compilation | PASS |
-| Backend production build | PASS |
-| Prisma client generation | PASS |
-| Development database migration status | Up to date |
-| Test database migration status | Up to date |
-| Runtime database connectivity | PASS |
-| Database session timezone | UTC |
-| Frontend automated tests | 70/70 PASS |
-| Public landing page acceptance tests | 10/10 PASS (included in frontend total) |
-| Public landing page functional verification | 10/10 manual checks passed |
-| Public landing page responsive verification | 5/5 manual checks passed |
-| Backend automated tests | 62/62 PASS |
-| Database integration tests | 22/22 PASS |
-| Frontend responsive dashboard verification | 10/10 manual checks passed |
-| Compiled backend startup | PASS |
-| Direct Node.js graceful shutdown | PASS |
-| Application port cleanup | PASS |
-| Frontend full dependency audit | 0 vulnerabilities reported |
-| Frontend production dependency audit | 0 vulnerabilities reported |
-| Backend full dependency audit | 0 vulnerabilities reported |
-| Backend production dependency audit | 0 vulnerabilities reported |
-
-Responsive dashboard verification used simulated authenticated user states. Full authenticated browser workflows remain pending.
+- All five frontend and seven backend regression gates passed, including typechecks, lint where configured, automated tests and production builds.
+- Runtime database connection, UTC timezone and five seed categories verified.
+- Authentication manual functional checks: 44/44; responsive checks: 20/20 (developer-reported).
+- Historical landing page checks: 10 functional and 5 responsive; historical dashboard checks: 10 responsive using simulated authentication.
+- Full frontend and backend npm audits: zero reported vulnerabilities on December 17.
+- Preliminary secret scan: no unexpected sensitive filenames; all five environment template matches were reviewed locally and confirmed to contain only placeholders or fictional credentials.
+- Frontend build passed with a bundle-size warning. Manual logout HTTP status was not inspected.
 
 ### Frontend Testing
 
@@ -656,6 +642,7 @@ The implemented suite covers:
 - Reusable UI components.
 - Loading, empty and error states.
 - Testing environment verification.
+- Authentication provider, registration and login forms, guest-only routes, profile management and logout.
 
 ### Backend Testing
 
@@ -673,6 +660,7 @@ The implemented suite covers:
 - Standardized API response structures.
 - Centralized error handling.
 - Baseline rate limiting.
+- Password hashing, registration, login, session validation, role authorization, CSRF, logout and profile management.
 
 Middleware integration tests use controlled test routes and do not represent completed business endpoints.
 
@@ -701,6 +689,7 @@ Execute from the frontend directory:
 
     npm run lint
     npm run typecheck
+    npm run typecheck:tests
     npm run build
     npx vitest run
     npm audit
@@ -717,9 +706,8 @@ Execute from the backend directory:
 
 Execute the backend automated tests using PowerShell:
 
-    $env:NODE_ENV = "test"
     npm test
-    Remove-Item Env:NODE_ENV
+    npm run test:auth
 
 Execute database verification with MySQL running and the required databases configured:
 
@@ -735,8 +723,8 @@ Execute dependency audits:
 
 ### Planned Additional Testing
 
-- Authentication and authorization testing.
-- Session and CSRF security testing.
+- Additional production authentication and session-expiry verification.
+- Distributed rate limiting and deployment security verification.
 - Concurrent reservation workflow testing.
 - Complete transactional business workflow testing.
 - Browser-based end-to-end testing using Playwright.
@@ -776,9 +764,7 @@ The database foundation supports the subsequent implementation
 of authentication, food listings, partial reservations,
 pickup verification and collection workflows.
 
-Application-level authorization, concurrent reservation
-protection and complete transactional business workflows
-remain under development.
+Application-level authentication and role authorization are implemented. Concurrent reservation protection and complete transactional business workflows remain under development.
 
 ## Deployment
 
@@ -792,6 +778,8 @@ project intended for demonstration using simulated data.
 
 It is not currently intended for operational food
 redistribution or food safety certification.
+
+Additional known limitations: automatic session-expiry handling, profile cache consistency, production rate-limiting configuration, frontend bundle optimization and full accessibility verification. An intermittent database connectivity incident recovered, but its exact cause was not established. Deployment and formal M1 closure are pending.
 
 ## Author
 
