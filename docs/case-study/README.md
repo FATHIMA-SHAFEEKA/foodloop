@@ -18,7 +18,8 @@ The project demonstrates the practical application of software engineering princ
 | Backend | Node.js, Express, TypeScript |
 | Database | MySQL and Prisma ORM |
 | Development Approach | AI-assisted, developer-reviewed engineering |
-| Current Milestone | M1 — Authentication and Accounts |
+| Latest Completed Milestone | M1 — Authentication and Accounts |
+| Next Milestone | M2 — Food Listings and Discovery |
 | Last Updated | December 17, 2026 |
 
 ## Case Study Objectives

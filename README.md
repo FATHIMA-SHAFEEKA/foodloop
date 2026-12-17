@@ -46,7 +46,7 @@ FoodLoop is currently under active development using an Agile-inspired, AI-assis
 ### Current Development Activities
 
 - Account registration, login, logout, profile management and authentication controls are implemented and locally verified.
-- Implementation, regression testing, documentation and environment template verification are complete. Pull request integration and M1 closure remain pending.
+- Implementation, regression testing, documentation and environment template verification are complete. Pull request #56 was squash merged into main (c9af033), and M1 was formally closed on December 17, 2026.
 
 ### Engineering Verification Summary
 
@@ -367,7 +367,7 @@ All five engineering foundation technical issues have been completed, merged and
 
 ### M1 — Authentication and Accounts
 
-**Status:** In Progress — implementation verified, integration pending
+**Status:** Completed — implementation verified, merged and milestone closed on December 17, 2026
 
 - [x] Public landing page implementation and verification
 - [x] Account registration
@@ -377,7 +377,7 @@ All five engineering foundation technical issues have been completed, merged and
 - [x] Profile management
 - [x] Frontend authentication integration
 - [x] Authentication security and regression verification
-- [ ] Milestone closure
+- [x] Milestone closure
 
 ### M2 — Food Listings and Discovery
 
@@ -779,7 +779,7 @@ project intended for demonstration using simulated data.
 It is not currently intended for operational food
 redistribution or food safety certification.
 
-Additional known limitations: automatic session-expiry handling, profile cache consistency, production rate-limiting configuration, frontend bundle optimization and full accessibility verification. An intermittent database connectivity incident recovered, but its exact cause was not established. Deployment and formal M1 closure are pending.
+Additional known limitations: automatic session-expiry handling, profile cache consistency, production rate-limiting configuration, frontend bundle optimization and full accessibility verification. An intermittent database connectivity incident recovered, but its exact cause was not established. M1 is formally closed. Production deployment remains outstanding.
 
 ## Author
 
