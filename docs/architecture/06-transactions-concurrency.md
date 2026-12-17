@@ -497,6 +497,68 @@ Expired records may be removed through a controlled cleanup process.
 
 The retention period does not replace permanent business constraints such as collection uniqueness.
 
+### 17.7 M2 Implementation Status
+
+The M2 backend implements scoped idempotency for food listing
+publication, editing and cancellation.
+
+#### Implemented behavior
+
+- Request keys are scoped to the authenticated user, operation
+  and request identifier.
+- Canonical SHA-256 request fingerprints distinguish conflicting
+  request payloads.
+- The supported replay window is 24 hours from key creation.
+- Authorized identical requests within the replay window return
+  the previously persisted successful result.
+- Conflicting requests return HTTP 409.
+- Expired retained keys return HTTP 409 and require resource
+  reconciliation.
+- Successful business mutations, audit events and idempotency
+  results are committed atomically.
+- Failed business transactions do not persist successful
+  idempotency results.
+
+#### Operational retention limitation
+
+Automated expired-record cleanup is deferred to operational
+hardening before production deployment.
+
+Expired records remain stored unless removed through an
+explicitly controlled retention process.
+
+The 24-hour replay window does not currently represent a
+guaranteed physical deletion deadline.
+
+Before introducing automated cleanup, the following must be
+defined and verified:
+
+- Safe handling of delayed duplicate requests.
+- Cleanup scheduling and bounded deletion batches.
+- Database storage monitoring.
+- Response snapshot privacy and retention requirements.
+- Resource reconciliation behavior after the replay window.
+- Concurrent cleanup and mutation behavior.
+
+The frontend must not automatically retry unresolved mutations
+beyond the supported replay window without reconciling the
+current resource state.
+
+#### Verification evidence
+
+M2 integration tests I097-I100 verify concurrent duplicate
+request protection for listing mutations.
+
+M2 integration tests I101-I104 verify rejected operations,
+transaction rollback behavior and successful retry after
+inventory reconciliation.
+
+The complete backend regression passed 400 automated tests:
+131 unit tests and 269 integration tests.
+
+Dedicated replay-expiry boundary testing and automated cleanup
+verification remain outstanding.
+
 ## 18. Active Reservation Uniqueness
 
 FoodLoop permits only one active claim per receiver and listing.
