@@ -16,7 +16,7 @@ const adapter = new PrismaMariaDb({
 
 export const prisma = new PrismaClient({
   adapter,
-  log: ["error"],
+  log: [],
 });
 
 export async function connectDatabase(): Promise<void> {

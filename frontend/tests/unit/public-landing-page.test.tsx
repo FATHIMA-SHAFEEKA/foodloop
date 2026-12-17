@@ -1,4 +1,4 @@
-
+import { createAuthContextValue } from "../helpers/auth-context";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -34,7 +34,7 @@ function renderLandingPage() {
   });
 
   render(
-    <AuthContext.Provider value={{ state: guest }}>
+    <AuthContext.Provider value={createAuthContextValue(guest)}>
       <RouterProvider router={router} />
     </AuthContext.Provider>,
   );
@@ -105,7 +105,7 @@ describe("US-001 — Public landing page", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Create an account",
+        name: "Create your account",
       }),
     ).toBeInTheDocument();
 
@@ -127,7 +127,7 @@ describe("US-001 — Public landing page", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Sign in",
+        name: "Welcome back",
       }),
     ).toBeInTheDocument();
 
@@ -147,7 +147,7 @@ describe("US-001 — Public landing page", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Create an account",
+        name: "Create your account",
       }),
     ).toBeInTheDocument();
 
@@ -167,7 +167,7 @@ describe("US-001 — Public landing page", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Create an account",
+        name: "Create your account",
       }),
     ).toBeInTheDocument();
 
@@ -194,7 +194,7 @@ describe("US-001 — Public landing page", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Create an account",
+        name: "Create your account",
       }),
     ).toBeInTheDocument();
 
@@ -221,7 +221,7 @@ describe("US-001 — Public landing page", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Sign in",
+        name: "Welcome back",
       }),
     ).toBeInTheDocument();
 

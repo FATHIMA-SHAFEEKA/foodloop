@@ -1,4 +1,3 @@
-
 import { Navigate } from "react-router-dom";
 
 import type { RouteObject } from "react-router-dom";
@@ -7,12 +6,19 @@ import { ROUTES } from "./route-paths";
 
 import { PublicLayout } from "../layouts/PublicLayout";
 import { DashboardLayout } from "../layouts/DashboardLayout";
+import { ProfilePage } from "../pages/shared/ProfilePage";
 
 import {
   ProtectedRoute,
 } from "../features/auth/components/ProtectedRoute";
 
+import {
+  GuestOnlyRoute,
+} from "../features/auth/components/GuestOnlyRoute";
+
 import { HomePage } from "../pages/public/HomePage";
+import { LoginPage } from "../pages/public/LoginPage";
+import { RegisterPage } from "../pages/public/RegisterPage";
 
 import {
   FeaturePlaceholder,
@@ -48,24 +54,22 @@ export const appRoutes: RouteObject[] = [
             path: ROUTES.HOME,
             element: <HomePage />,
           },
+
           {
-            path: ROUTES.LOGIN,
-            element: (
-              <FeaturePlaceholder
-                title="Sign in"
-                description="Access your FoodLoop account."
-              />
-            ),
+            element: <GuestOnlyRoute />,
+
+            children: [
+              {
+                path: ROUTES.LOGIN,
+                element: <LoginPage />,
+              },
+              {
+                path: ROUTES.REGISTER,
+                element: <RegisterPage />,
+              },
+            ],
           },
-          {
-            path: ROUTES.REGISTER,
-            element: (
-              <FeaturePlaceholder
-                title="Create an account"
-                description="Join FoodLoop as a donor or receiver."
-              />
-            ),
-          },
+
           {
             path: ROUTES.ACCESS_DENIED,
             element: <AccessDeniedPage />,
@@ -190,12 +194,7 @@ export const appRoutes: RouteObject[] = [
 
               {
                 path: ROUTES.PROFILE,
-                element: (
-                  <FeaturePlaceholder
-                    title="My profile"
-                    description="Manage your account information."
-                  />
-                ),
+                element: <ProfilePage />,
               },
               {
                 path: ROUTES.NOTIFICATIONS,

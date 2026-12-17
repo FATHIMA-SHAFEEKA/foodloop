@@ -4,9 +4,9 @@
 |---|---|
 | Project | FoodLoop — Surplus Food Redistribution Platform |
 | Milestone | M1 — Authentication & Accounts |
-| Version | 0.1 |
-| Last Updated | December 13, 2026 |
-| Status | In Progress |
+| Version | 1.0 |
+| Last Updated | December 17, 2026 |
+| Status | Implementation verified — pending repository integration |
 
 ## 1. Testing Objective
 
@@ -135,20 +135,90 @@ Post-resolution verification confirmed:
 - Responsive checks were performed manually using browser emulation.
 - Registration and login processing are outside US-001 scope.
 - Full WCAG conformance has not been established.
-- Backend and database regression suites were not rerun for this frontend-only change.
+- Backend and database regression suites were not rerun for the original frontend-only landing-page change; they were subsequently rerun for M1.
 
-## 4. Cumulative Engineering Verification
+## 4. Authentication and Account Verification
 
-| Test Category | Verified Tests |
-|---|---:|
-| Frontend automated tests | 70 |
-| Backend unit tests | 22 |
-| Backend HTTP integration tests | 40 |
-| Database integration tests | 22 |
-| **Total** | **154** |
+### 4.1 Automated test traceability
 
-The cumulative total combines the latest frontend verification with the previously verified backend and database foundation results.
+| Test identifiers | Coverage | Passed |
+|---|---|---:|
+| AUTH-U001–008 | Password hashing and verification | 8/8 |
+| AUTH-U009–020 | Registration validation | 12/12 |
+| AUTH-U021–028 | Login validation | 8/8 |
+| AUTH-U029–039 | CSRF generation and validation | 11/11 |
+| AUTH-U040–054 | Profile validation | 15/15 |
+| AUTH-I001–002 | Test environment isolation | 2/2 |
+| AUTH-I003–012 | Registration | 10/10 |
+| AUTH-I013–024, 078–082 | Login and rate limiting | 17/17 |
+| AUTH-I025–040 | Session and role authorization | 16/16 |
+| AUTH-I041–055 | CSRF and logout | 15/15 |
+| AUTH-I056–077 | Profile retrieval and updates | 22/22 |
+| AUTH-I083–096 | Security and concurrency regression | 14/14 |
+| AUTH-F001–094 | Frontend authentication, routing, forms, profile and logout | 94/94 |
 
-## 5. Remaining Testing Scope
+Backend authentication tests use the isolated MySQL test database, Node.js test runner and Supertest. Frontend tests use Vitest and React Testing Library. These ranges summarize the recorded suites, not a new execution or a formal acceptance-criterion mapping.
 
-Registration, login, logout, profile management, session handling, authorization, CSRF protection and associated security testing will be documented as the remaining M1 features are implemented.
+### 4.2 Manual functional verification
+
+| Recorded identifiers | Scope | Result |
+|---|---|---|
+| AUTH-M001–017 | Registration, login, session restoration and access restrictions | 17/17 |
+| AUTH-M018–028 | Donor profile | 11/11 |
+| AUTH-M029–034 | Receiver profile | 6/6 |
+| AUTH-M035–044 | Logout confirmation, cancellation and session isolation | 10/10 |
+| **Total** | | **44/44** |
+
+Developer-reported Chrome checks used separate normal and incognito sessions. Manual logout HTTP status was not inspected. Backend automated logout verification passed.
+
+### 4.3 Responsive verification
+
+| Viewport | Login | Registration | Profile | Logout dialog |
+|---|---|---|---|---|
+| 320 × 568 | Pass | Pass | Pass | Pass |
+| 390 × 844 | Pass | Pass | Pass | Pass |
+| 768 × 1024 | Pass | Pass | Pass | Pass |
+| 1024 × 768 | Pass | Pass | Pass | Pass |
+| 1440 × 900 | Pass | Pass | Pass | Pass |
+
+AUTH-R001–020: 20/20 developer-reported checks passed. Historical landing-page checks in section 3 are separate.
+
+## 5. Cumulative Engineering Verification
+
+| Test category | Passed | Failed |
+|---|---:|---:|
+| Frontend automated | 164 | 0 |
+| Backend unit | 76 | 0 |
+| Backend HTTP integration | 40 | 0 |
+| Authentication integration | 96 | 0 |
+| Database integrity | 22 | 0 |
+| **Total automated** | **398** | **0** |
+
+Frontend final regression: December 16, 2026, 18 files, 164 tests. Backend final regression: December 17, 2026, 234 tests, no skipped or cancelled tests. Repeated executions are not additional distinct tests. Authentication manual and responsive checks total 64; the landing page separately records 15 historical manual checks.
+
+### 5.1 Final quality gates
+
+| Gate | Result |
+|---|---|
+| Frontend application typecheck | Pass |
+| Frontend test typecheck | Pass |
+| Frontend lint | Pass |
+| Frontend automated regression | Pass |
+| Frontend production build | Pass |
+| Runtime database connection | Pass |
+| Backend application typecheck | Pass |
+| Backend test typecheck | Pass |
+| Backend unit and HTTP tests | Pass |
+| Authentication integration | Pass |
+| Database integrity | Pass |
+| Backend production build | Pass |
+
+### 5.2 Security and defect verification
+
+Both full npm audits returned exit code 0 and zero reported vulnerabilities on December 17, 2026. The filename scan found no unexpected sensitive files. Five potential matches in environment templates were subsequently reviewed locally. All four manual template security checks passed. The scan does not cover all secret formats or Git history. Windows line-ending warnings were observed without reported whitespace errors.
+
+Intermittent database pool failures recovered following local credential and connection checks; final runtime verification confirmed the development database, restricted application account, UTC timezone, strict SQL mode and five seeded categories. Root cause remains unconfirmed. The frontend provider test synchronization correction passed subsequent regression. The frontend production build passed with a bundle-size warning (619.20 kB JavaScript, 191.40 kB gzip); optimization is deferred to M6.
+
+## 6. Remaining Testing Scope
+
+Production session-expiry behavior, profile cache consistency, distributed rate limiting, full browser E2E automation, accessibility conformance, load testing, code coverage, clean-clone verification and deployment verification remain outstanding. Passing tests do not establish complete security or production readiness. Formal milestone closure and repository integration are pending.

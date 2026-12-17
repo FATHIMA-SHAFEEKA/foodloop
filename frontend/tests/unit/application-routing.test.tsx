@@ -1,12 +1,26 @@
+
 import "@testing-library/jest-dom/vitest";
 
-import { describe, expect, it } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
+  cleanup,
   render,
   screen,
   within,
 } from "@testing-library/react";
+
+import {
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 
 import {
   createMemoryRouter,
@@ -22,6 +36,33 @@ import {
 import type {
   AuthState,
 } from "../../src/features/auth/types/auth.types";
+
+import type {
+  UserProfile,
+} from "../../src/features/auth/types/auth-api.types";
+
+import {
+  getOwnProfile,
+} from "../../src/features/auth/services/auth.service";
+
+import {
+  createAuthContextValue,
+} from "../helpers/auth-context";
+
+vi.mock(
+  "../../src/features/auth/services/auth.service",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("../../src/features/auth/services/auth.service")
+      >();
+
+    return {
+      ...actual,
+      getOwnProfile: vi.fn(),
+    };
+  },
+);
 
 const guest: AuthState = {
   status: "unauthenticated",
@@ -46,23 +87,72 @@ const receiver: AuthState = {
   },
 };
 
+const receiverProfile: UserProfile = {
+  displayName: "Demo Receiver",
+  phone: null,
+  organizationName: null,
+  organizationType: null,
+  preferredLocation: "Colombo",
+  profileImageUrl: null,
+};
+
+const queryClients: QueryClient[] = [];
+
+beforeEach(() => {
+  vi.resetAllMocks();
+
+  vi.mocked(getOwnProfile).mockResolvedValue(
+    receiverProfile,
+  );
+});
+
+afterEach(() => {
+  cleanup();
+
+  for (const queryClient of queryClients) {
+    queryClient.clear();
+  }
+
+  queryClients.length = 0;
+});
+
 function renderApplication(
   path: string,
   state: AuthState = guest,
 ) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        gcTime: Infinity,
+        refetchOnWindowFocus: false,
+      },
+      mutations: {
+        retry: false,
+      },
+    },
+  });
+
+  queryClients.push(queryClient);
+
   const router = createMemoryRouter(appRoutes, {
     initialEntries: [path],
   });
 
   const result = render(
-    <AuthContext.Provider value={{ state }}>
-      <RouterProvider router={router} />
-    </AuthContext.Provider>,
+    <QueryClientProvider client={queryClient}>
+      <AuthContext.Provider
+        value={createAuthContextValue(state)}
+      >
+        <RouterProvider router={router} />
+      </AuthContext.Provider>
+    </QueryClientProvider>,
   );
 
   return {
     ...result,
     router,
+    queryClient,
   };
 }
 
@@ -82,7 +172,7 @@ describe("Application routing", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Create an account",
+        name: "Create your account",
       }),
     ).toBeInTheDocument();
   });
@@ -94,11 +184,13 @@ describe("Application routing", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Sign in",
+        name: "Welcome back",
       }),
     ).toBeInTheDocument();
 
-    expect(router.state.location.pathname).toBe("/login");
+    expect(
+      router.state.location.pathname,
+    ).toBe("/login");
   });
 
   it("redirects guests away from receiver routes", async () => {
@@ -106,7 +198,7 @@ describe("Application routing", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Sign in",
+        name: "Welcome back",
       }),
     ).toBeInTheDocument();
   });
@@ -116,13 +208,20 @@ describe("Application routing", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Sign in",
+        name: "Welcome back",
       }),
     ).toBeInTheDocument();
+
+    expect(
+      getOwnProfile,
+    ).not.toHaveBeenCalled();
   });
 
   it("renders the donor workspace", async () => {
-    renderApplication("/donor/dashboard", donor);
+    renderApplication(
+      "/donor/dashboard",
+      donor,
+    );
 
     expect(
       await screen.findByRole("heading", {
@@ -130,9 +229,12 @@ describe("Application routing", () => {
       }),
     ).toBeInTheDocument();
 
-    const navigation = screen.getByRole("navigation", {
-      name: "Desktop navigation",
-    });
+    const navigation = screen.getByRole(
+      "navigation",
+      {
+        name: "Desktop navigation",
+      },
+    );
 
     expect(
       within(navigation).getByRole("link", {
@@ -148,7 +250,10 @@ describe("Application routing", () => {
   });
 
   it("renders the receiver workspace", async () => {
-    renderApplication("/receiver/dashboard", receiver);
+    renderApplication(
+      "/receiver/dashboard",
+      receiver,
+    );
 
     expect(
       await screen.findByRole("heading", {
@@ -156,9 +261,12 @@ describe("Application routing", () => {
       }),
     ).toBeInTheDocument();
 
-    const navigation = screen.getByRole("navigation", {
-      name: "Mobile navigation",
-    });
+    const navigation = screen.getByRole(
+      "navigation",
+      {
+        name: "Mobile navigation",
+      },
+    );
 
     expect(
       within(navigation).getByRole("link", {
@@ -174,7 +282,10 @@ describe("Application routing", () => {
   });
 
   it("denies receivers access to donor pages", async () => {
-    renderApplication("/donor/listings", receiver);
+    renderApplication(
+      "/donor/listings",
+      receiver,
+    );
 
     expect(
       await screen.findByRole("heading", {
@@ -184,7 +295,10 @@ describe("Application routing", () => {
   });
 
   it("denies donors access to receiver pages", async () => {
-    renderApplication("/receiver/browse", donor);
+    renderApplication(
+      "/receiver/browse",
+      donor,
+    );
 
     expect(
       await screen.findByRole("heading", {
@@ -194,13 +308,42 @@ describe("Application routing", () => {
   });
 
   it("allows authenticated users to access their profile", async () => {
-    renderApplication("/profile", receiver);
+    const { router } = renderApplication(
+      "/profile",
+      receiver,
+    );
 
     expect(
       await screen.findByRole("heading", {
         name: "My profile",
       }),
     ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Demo Receiver",
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByLabelText("Email address"),
+    ).toHaveValue("receiver@example.test");
+
+    expect(
+      screen.getByLabelText("Email address"),
+    ).toHaveAttribute("readonly");
+
+    expect(
+      screen.getByLabelText("Preferred location"),
+    ).toHaveValue("Colombo");
+
+    expect(
+      getOwnProfile,
+    ).toHaveBeenCalledTimes(1);
+
+    expect(
+      router.state.location.pathname,
+    ).toBe("/profile");
   });
 
   it("renders a not-found page for unknown routes", async () => {
