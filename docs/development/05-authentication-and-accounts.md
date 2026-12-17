@@ -6,7 +6,7 @@
 | Milestone | M1 — Authentication & Accounts |
 | Version | 1.0 |
 | Last Updated | December 17, 2026 |
-| Status | Implementation verified — pending repository integration |
+| Status | Completed — merged and milestone closed |
 
 ## 1. Introduction
 
@@ -160,4 +160,4 @@ Both full npm dependency audits reported zero vulnerabilities on December 17, 20
 
 Remaining considerations: automatic session-expiry handling and profile cache consistency, cross-tab session synchronization, production rate-limit storage and proxy configuration, frontend bundle optimization, and full accessibility and deployment verification. Manual logout HTTP status was not inspected; automated logout tests passed. Password recovery and email verification are outside the current M1 implementation.
 
-Implementation is verified locally; pull request integration and formal milestone closure remain pending.
+Implementation was verified locally and integrated into main through PR #56 (c9af033). All six development issues were closed, all six project board items were moved to Done, and M1 was formally closed on December 17, 2026.
