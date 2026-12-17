@@ -1,3 +1,9 @@
+import receiverDashboardRouter from
+  "../modules/listings/receiver-dashboard.routes.js";
+
+import donorListingRouter from
+  "../modules/listings/donor-listing.routes.js";
+
 import { Router } from "express";
 
 import healthRouter from
@@ -9,6 +15,12 @@ import authRouter from
 import profileRouter from
   "../modules/profile/profile.routes.js";
 
+import categoryRouter from
+  "../modules/categories/category.routes.js";
+
+import listingRouter from
+  "../modules/listings/listing.routes.js";
+
 const router = Router();
 
 router.use("/health", healthRouter);
@@ -16,5 +28,11 @@ router.use("/health", healthRouter);
 router.use("/auth", authRouter);
 
 router.use("/users", profileRouter);
+
+router.use("/categories", categoryRouter);
+
+router.use("/listings", listingRouter);
+router.use("/donor", donorListingRouter);
+router.use("/receiver", receiverDashboardRouter);
 
 export default router;
