@@ -64,6 +64,28 @@ vi.mock(
   },
 );
 
+import {
+  getDonorDashboard,
+  getReceiverDashboard,
+  getOwnedListings,
+} from "../../src/features/listings/services/listing.service";
+
+vi.mock(
+  "../../src/features/listings/services/listing.service",
+  async (importOriginal) => {
+    const actual = await importOriginal<
+      typeof import("../../src/features/listings/services/listing.service")
+    >();
+
+    return {
+      ...actual,
+      getDonorDashboard: vi.fn(),
+      getReceiverDashboard: vi.fn(),
+      getOwnedListings: vi.fn(),
+    };
+  },
+);
+
 const guest: AuthState = {
   status: "unauthenticated",
   user: null,
@@ -100,6 +122,40 @@ const queryClients: QueryClient[] = [];
 
 beforeEach(() => {
   vi.resetAllMocks();
+
+  vi.mocked(getDonorDashboard).mockResolvedValue({
+    summary: {
+      activeListings: 0,
+      availablePortions: 0,
+      reservedPortions: 0,
+      collectedPortions: 0,
+      completedCollections: 0,
+    },
+    recentListings: [],
+    upcomingClaims: [],
+  });
+
+  vi.mocked(getReceiverDashboard).mockResolvedValue({
+    summary: {
+      availableListings: 0,
+      activeReservations: 0,
+      collectedPortions: 0,
+      completedCollections: 0,
+    },
+    recommendedListings: [],
+    upcomingClaims: [],
+  });
+
+  vi.mocked(getOwnedListings).mockResolvedValue({
+    success: true,
+    data: [],
+    meta: {
+      page: 1,
+      limit: 10,
+      total: 0,
+      totalPages: 0,
+    },
+  });
 
   vi.mocked(getOwnProfile).mockResolvedValue(
     receiverProfile,
@@ -225,7 +281,7 @@ describe("Application routing", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Donor dashboard",
+        name: "Your contribution matters.",
       }),
     ).toBeInTheDocument();
 
