@@ -14,6 +14,10 @@ import {
 
 import { logger } from "./utils/logger.js";
 
+import {
+  createExpiryScheduler,
+} from "./modules/expiry/expiry.scheduler.js";
+
 async function main(): Promise<void> {
   logger.info("Starting FoodLoop API");
 
@@ -48,6 +52,26 @@ async function main(): Promise<void> {
     "FoodLoop API started successfully",
   );
 
+  const expiryScheduler = createExpiryScheduler({
+    intervalMs: 60000,
+    batchSize: 25,
+
+    onResult: (result) => {
+      if (result.scanned > 0) {
+        logger.info(
+          result,
+          "Food listing expiry batch completed",
+        );
+      }
+    },
+
+    onError: () => {
+      logger.error(
+        "Food listing expiry processing failed",
+      );
+    },
+  });
+
   let stopping = false;
 
   async function stop(
@@ -66,6 +90,8 @@ async function main(): Promise<void> {
     );
 
     try {
+      await expiryScheduler.stop();
+
       await lifecycle.shutdown();
 
       logger.info(
@@ -95,6 +121,14 @@ async function main(): Promise<void> {
 
     void stop("SERVER_ERROR", 1);
   });
+
+  if (!env.isTest) {
+    expiryScheduler.start();
+
+    logger.info(
+      "Food listing expiry scheduler started",
+    );
+  }
 }
 
 main().catch(() => {

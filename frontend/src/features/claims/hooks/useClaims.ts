@@ -72,6 +72,9 @@ export function useOwnClaims(
       service.getOwnClaims(params, signal),
 
     enabled: Boolean(userId),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
     staleTime: 0,
   });
 }
@@ -87,6 +90,9 @@ export function useClaimDetails(
       service.getClaimDetails(id, signal),
 
     enabled: Boolean(userId && id),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
     staleTime: 0,
   });
 }
