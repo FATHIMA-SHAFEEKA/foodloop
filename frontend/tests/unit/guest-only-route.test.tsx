@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 
 import {
   afterEach,
+  beforeEach,
   describe,
   expect,
   it,
@@ -20,6 +21,11 @@ import {
   RouterProvider,
 } from "react-router-dom";
 
+import {
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+
 import { appRoutes } from "../../src/app/routes";
 
 import {
@@ -33,6 +39,28 @@ import type {
 import {
   createAuthContextValue,
 } from "../helpers/auth-context";
+
+import {
+  getDonorDashboard,
+  getReceiverDashboard,
+  getOwnedListings,
+} from "../../src/features/listings/services/listing.service";
+
+vi.mock(
+  "../../src/features/listings/services/listing.service",
+  async (importOriginal) => {
+    const actual = await importOriginal<
+      typeof import("../../src/features/listings/services/listing.service")
+    >();
+
+    return {
+      ...actual,
+      getDonorDashboard: vi.fn(),
+      getReceiverDashboard: vi.fn(),
+      getOwnedListings: vi.fn(),
+    };
+  },
+);
 
 const donor: AuthState = {
   status: "authenticated",
@@ -51,6 +79,46 @@ const receiver: AuthState = {
     role: "RECEIVER",
   },
 };
+
+const queryClients: QueryClient[] = [];
+
+beforeEach(() => {
+  vi.resetAllMocks();
+
+  vi.mocked(getDonorDashboard).mockResolvedValue({
+    summary: {
+      activeListings: 0,
+      availablePortions: 0,
+      reservedPortions: 0,
+      collectedPortions: 0,
+      completedCollections: 0,
+    },
+    recentListings: [],
+    upcomingClaims: [],
+  });
+
+  vi.mocked(getReceiverDashboard).mockResolvedValue({
+    summary: {
+      availableListings: 0,
+      activeReservations: 0,
+      collectedPortions: 0,
+      completedCollections: 0,
+    },
+    recommendedListings: [],
+    upcomingClaims: [],
+  });
+
+  vi.mocked(getOwnedListings).mockResolvedValue({
+    success: true,
+    data: [],
+    meta: {
+      page: 1,
+      limit: 10,
+      total: 0,
+      totalPages: 0,
+    },
+  });
+});
 
 function renderApplication(
   path: string,
@@ -78,10 +146,27 @@ function renderApplication(
     },
   );
 
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        gcTime: Infinity,
+        refetchOnWindowFocus: false,
+      },
+      mutations: {
+        retry: false,
+      },
+    },
+  });
+
+  queryClients.push(queryClient);
+
   render(
-    <AuthContext.Provider value={context}>
-      <RouterProvider router={router} />
-    </AuthContext.Provider>,
+    <QueryClientProvider client={queryClient}>
+      <AuthContext.Provider value={context}>
+        <RouterProvider router={router} />
+      </AuthContext.Provider>
+    </QueryClientProvider>,
   );
 
   return {
@@ -92,6 +177,12 @@ function renderApplication(
 
 afterEach(() => {
   cleanup();
+
+  for (const queryClient of queryClients) {
+    queryClient.clear();
+  }
+
+  queryClients.length = 0;
 });
 
 describe("Guest-only authentication routes", () => {
@@ -122,7 +213,7 @@ describe("Guest-only authentication routes", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Donor dashboard",
+        name: "Your contribution matters.",
       }),
     ).toBeInTheDocument();
 
@@ -173,6 +264,14 @@ describe("Guest-only authentication routes", () => {
     expect(
       router.state.location.search,
     ).toBe("?status=active");
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "No listings found",
+      }),
+    ).toBeInTheDocument();
+
+    expect(getOwnedListings).toHaveBeenCalled();
   });
 
   it("AUTH-F058 provides session recovery when restoration fails", () => {

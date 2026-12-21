@@ -36,8 +36,11 @@ import {
   ErrorState,
 } from "../components/feedback/ErrorState";
 
+import { LoadingState } from "../components/feedback/LoadingState";
+
 export const appRoutes: RouteObject[] = [
   {
+    hydrateFallbackElement: <LoadingState message="Loading workspace..." />,
     errorElement: (
       <ErrorState
         title="Unable to display this page"
@@ -108,30 +111,38 @@ export const appRoutes: RouteObject[] = [
                   },
                   {
                     path: ROUTES.DONOR.DASHBOARD,
-                    element: (
-                      <FeaturePlaceholder
-                        title="Donor dashboard"
-                        description="Manage your food contributions."
-                      />
-                    ),
+                    lazy: async () => {
+                      const { DonorDashboardPage } = await import("../pages/donor/DonorDashboardPage");
+                      return { Component: DonorDashboardPage };
+                    },
                   },
                   {
                     path: ROUTES.DONOR.LISTINGS,
-                    element: (
-                      <FeaturePlaceholder
-                        title="My listings"
-                        description="Manage your published food listings."
-                      />
-                    ),
+                    lazy: async () => {
+                      const { DonorListingsPage } = await import("../pages/donor/DonorListingsPage");
+                      return { Component: DonorListingsPage };
+                    },
                   },
                   {
                     path: ROUTES.DONOR.CREATE_LISTING,
-                    element: (
-                      <FeaturePlaceholder
-                        title="Create food listing"
-                        description="Publish surplus food for collection."
-                      />
-                    ),
+                    lazy: async () => {
+                      const { CreateListingPage } = await import("../pages/donor/CreateListingPage");
+                      return { Component: CreateListingPage };
+                    },
+                  },
+                  {
+                    path: `${ROUTES.DONOR.LISTINGS}/:id`,
+                    lazy: async () => {
+                      const { DonorListingDetailsPage } = await import("../pages/donor/DonorListingDetailsPage");
+                      return { Component: DonorListingDetailsPage };
+                    },
+                  },
+                  {
+                    path: `${ROUTES.DONOR.LISTINGS}/:id/edit`,
+                    lazy: async () => {
+                      const { EditListingPage } = await import("../pages/donor/EditListingPage");
+                      return { Component: EditListingPage };
+                    },
                   },
                   {
                     path: ROUTES.DONOR.CLAIMS,
@@ -164,21 +175,24 @@ export const appRoutes: RouteObject[] = [
                   },
                   {
                     path: ROUTES.RECEIVER.DASHBOARD,
-                    element: (
-                      <FeaturePlaceholder
-                        title="Receiver dashboard"
-                        description="Discover food and manage your claims."
-                      />
-                    ),
+                    lazy: async () => {
+                      const { ReceiverDashboardPage } = await import("../pages/receiver/ReceiverDashboardPage");
+                      return { Component: ReceiverDashboardPage };
+                    },
                   },
                   {
                     path: ROUTES.RECEIVER.BROWSE,
-                    element: (
-                      <FeaturePlaceholder
-                        title="Browse food"
-                        description="Discover available surplus food."
-                      />
-                    ),
+                    lazy: async () => {
+                      const { BrowseFoodPage } = await import("../pages/receiver/BrowseFoodPage");
+                      return { Component: BrowseFoodPage };
+                    },
+                  },
+                  {
+                    path: `${ROUTES.RECEIVER.BROWSE}/:id`,
+                    lazy: async () => {
+                      const { FoodDetailsPage } = await import("../pages/receiver/FoodDetailsPage");
+                      return { Component: FoodDetailsPage };
+                    },
                   },
                   {
                     path: ROUTES.RECEIVER.CLAIMS,
