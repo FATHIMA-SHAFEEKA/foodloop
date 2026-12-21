@@ -18,7 +18,7 @@ import {
 } from "../schemas/listing-response.schemas";
 
 import {
-  createListingSchema,
+  createListingRequestSchema,
   editListingSchema,
 } from "../schemas/listing-input.schemas";
 
@@ -187,7 +187,7 @@ export async function publishListing(
   input: CreateListingInput,
   key: string,
 ) {
-  const payload = parseInput(createListingSchema, input);
+  const payload = parseInput(createListingRequestSchema, input);
 
   const response = await apiClient.post<unknown>(
     "/listings",

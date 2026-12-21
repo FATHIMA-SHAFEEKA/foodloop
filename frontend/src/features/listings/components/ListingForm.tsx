@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Card } from "../../../components/ui/Card";
 import { normalizeApiError } from "../../../services/api-error";
-import { createListingSchema, editListingSchema } from "../schemas/listing-input.schemas";
+import { createListingSchema, createListingRequestSchema, editListingSchema } from "../schemas/listing-input.schemas";
 import type {
   CreateListingInput,
   EditListingInput,
@@ -124,7 +124,11 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
           longitude: listing?.longitude ?? null,
         };
 
-        const result = createListingSchema.safeParse(candidate);
+        const result = (
+          wasRetry
+            ? createListingRequestSchema
+            : createListingSchema
+        ).safeParse(candidate);
 
         if (!result.success) {
           const next: Record<string, string> = {};

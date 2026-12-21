@@ -25,7 +25,9 @@ const listingFields = z.strictObject({
   longitude: z.number().min(-180).max(180).nullable().optional(),
 });
 
-export const createListingSchema = listingFields.superRefine(
+export const createListingRequestSchema = listingFields;
+
+export const createListingSchema = createListingRequestSchema.superRefine(
   (data, ctx) => {
     const now = Date.now();
 

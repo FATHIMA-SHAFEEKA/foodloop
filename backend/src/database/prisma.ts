@@ -1,8 +1,15 @@
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+﻿import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
 import { PrismaClient } from "../generated/prisma/client.js";
 
 import { databaseConfig } from "../config/database.js";
+import { env } from "../config/env.js";
+
+const isLocalDatabase = [
+  "127.0.0.1",
+  "localhost",
+  "::1",
+].includes(databaseConfig.host);
 
 const adapter = new PrismaMariaDb({
   host: databaseConfig.host,
@@ -12,6 +19,11 @@ const adapter = new PrismaMariaDb({
   database: databaseConfig.database,
   connectionLimit: databaseConfig.connectionLimit,
   timezone: databaseConfig.timezone,
+
+  // Local development only.
+  // Production must use a trusted, secure connection.
+  allowPublicKeyRetrieval:
+    !env.isProduction && isLocalDatabase,
 });
 
 export const prisma = new PrismaClient({
@@ -21,6 +33,10 @@ export const prisma = new PrismaClient({
 
 export async function connectDatabase(): Promise<void> {
   await prisma.$connect();
+
+  // Verify that the database can execute queries
+  // before reporting successful application startup.
+  await prisma.$queryRaw`SELECT 1`;
 }
 
 export async function disconnectDatabase(): Promise<void> {

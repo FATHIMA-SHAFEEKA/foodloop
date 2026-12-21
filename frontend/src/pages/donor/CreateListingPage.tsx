@@ -5,7 +5,7 @@ import {
   useCategories,
   usePublishListing,
 } from "../../features/listings/hooks/useListings";
-import { createListingSchema } from "../../features/listings/schemas/listing-input.schemas";
+import { createListingRequestSchema } from "../../features/listings/schemas/listing-input.schemas";
 import { ListingForm } from "../../features/listings/components/ListingForm";
 import { ListingPageHeader } from "../../features/listings/components/ListingPageHeader";
 import { ListingActionLink } from "../../features/listings/components/ListingActionLink";
@@ -48,7 +48,7 @@ export function CreateListingPage() {
           categories={categories.data}
           onSubmit={async (input, key) => {
             const result = await mutation.mutateAsync({
-              input: createListingSchema.parse(input),
+              input: createListingRequestSchema.parse(input),
               key,
             });
 

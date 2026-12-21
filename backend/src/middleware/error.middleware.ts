@@ -94,6 +94,18 @@ export const errorHandler: ErrorRequestHandler = (
       requestId: res.locals.requestId,
       statusCode: 500,
       errorCode: "INTERNAL_ERROR",
+      exceptionName:
+        error instanceof Error
+          ? error.name
+          : "UnknownError",
+      exceptionCode:
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        typeof error.code === "string" &&
+        /^[A-Z0-9_]{1,80}$/.test(error.code)
+          ? error.code
+          : undefined,
     },
     "Unexpected API error",
   );
