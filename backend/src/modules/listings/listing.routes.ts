@@ -1,3 +1,4 @@
+import imageRouter from "../images/image.routes.js";
 import {
   editListingSchema,
   cancelListingSchema,
@@ -31,6 +32,8 @@ import { createListingSchema } from "./listing.schemas.js";
 import { createListingController } from "./listing.controller.js";
 
 const router = Router();
+
+router.use(imageRouter);
 
 router.post(
   "/",

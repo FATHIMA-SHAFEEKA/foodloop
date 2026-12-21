@@ -1,3 +1,4 @@
+import { ListingImageManager } from "../../features/images/ListingImageManager";
 import { useParams } from "react-router-dom";
 import { ROUTES } from "../../app/route-paths";
 import { useAuth } from "../../features/auth/hooks/useAuth";
@@ -71,6 +72,8 @@ export function DonorListingDetailsPage() {
           ))}
         </dl>
       </Card>
+
+      <ListingImageManager key={listing.id} listingId={listing.id} editable={canModifyListing(listing)} />
 
       <AssociatedClaims key={listing.id} userId={userId} listingId={listing.id} />
 
