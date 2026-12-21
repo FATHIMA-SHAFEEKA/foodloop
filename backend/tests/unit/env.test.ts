@@ -21,6 +21,8 @@ test("BE-U001: applies default environment values", () => {
 test("BE-U002: parses valid custom configuration", () => {
   const config = parseEnvironment({
     NODE_ENV: "production",
+    PICKUP_ENCRYPTION_KEY: "ab".repeat(32),
+    PICKUP_DIGEST_KEY: "cd".repeat(32),
     HOST: "0.0.0.0",
     PORT: "8080",
     LOG_LEVEL: "warn",

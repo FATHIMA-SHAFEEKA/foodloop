@@ -1,3 +1,4 @@
+import { ClaimStatusBadge } from "../../features/claims/components/ClaimStatusBadge";
 import { ROUTES } from "../../app/route-paths";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { useReceiverDashboard } from "../../features/listings/hooks/useListings";
@@ -50,9 +51,15 @@ export function ReceiverDashboardPage() {
         title="Receiver dashboard"
         description="Discover surplus food and track your collections."
         action={
-          <ListingActionLink to={ROUTES.RECEIVER.BROWSE} primary>
-            Browse food
-          </ListingActionLink>
+          <div className="flex flex-wrap gap-2">
+            <ListingActionLink to={ROUTES.RECEIVER.BROWSE} primary>
+              Browse food
+            </ListingActionLink>
+
+            <ListingActionLink to={ROUTES.RECEIVER.CLAIMS}>
+              My reservations
+            </ListingActionLink>
+          </div>
         }
       />
 
@@ -90,7 +97,15 @@ export function ReceiverDashboardPage() {
       </section>
 
       <Card className="space-y-4">
-        <h2 className="text-heading-2">Upcoming pickups</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-heading-2">
+            Upcoming pickups
+          </h2>
+
+          <ListingActionLink to={ROUTES.RECEIVER.CLAIMS}>
+            View all
+          </ListingActionLink>
+        </div>
 
         {upcomingClaims.length === 0 ? (
           <EmptyState
@@ -101,9 +116,15 @@ export function ReceiverDashboardPage() {
           <div className="divide-y divide-border">
             {upcomingClaims.map((claim) => (
               <div key={claim.id} className="space-y-1 py-4">
-                <p className="font-semibold">{claim.listing.title}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold">
+                    {claim.listing.title}
+                  </p>
+
+                  <ClaimStatusBadge status={claim.status} />
+                </div>
                 <p className="text-small text-content-secondary">
-                  {claim.quantity} reserved portions
+                  {formatQuantity(claim.quantity)} reserved portions
                 </p>
                 <p className="text-small">
                   {claim.listing.publicLocation}
@@ -111,6 +132,14 @@ export function ReceiverDashboardPage() {
                 <p className="text-caption text-content-secondary">
                   Deadline: {formatDateTime(claim.listing.pickupDeadline)}
                 </p>
+
+                <div className="pt-3">
+                  <ListingActionLink
+                    to={`${ROUTES.RECEIVER.CLAIMS}/${encodeURIComponent(claim.id)}`}
+                  >
+                    View reservation
+                  </ListingActionLink>
+                </div>
               </div>
             ))}
           </div>

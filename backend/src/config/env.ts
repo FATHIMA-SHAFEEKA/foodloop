@@ -1,6 +1,7 @@
 
 import "dotenv/config";
 import { z } from "zod";
+import { validatePickupConfiguration } from "./pickup.js";
 
 const environmentSchema = z.object({
   NODE_ENV: z
@@ -56,6 +57,10 @@ export function parseEnvironment(
   }
 
   const config = result.data;
+
+  if (config.NODE_ENV === "production") {
+    validatePickupConfiguration(input);
+  }
 
   return Object.freeze({
     nodeEnv: config.NODE_ENV,

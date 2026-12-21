@@ -1,3 +1,9 @@
+import { usePendingClaim } from "../../features/claims/utils/pending-claim";
+import { ClaimRecoveryPanel } from "../../features/claims/components/ClaimRecoveryPanel";
+import { useState } from "react";
+import { ReservationForm } from "../../features/claims/components/ReservationForm";
+import type { CreatedClaim } from "../../features/claims/types/claim.types";
+
 import { useCurrentTime } from "../../features/listings/hooks/useCurrentTime";
 import { useParams } from "react-router-dom";
 import { ROUTES } from "../../app/route-paths";
@@ -16,11 +22,61 @@ import { ErrorState } from "../../components/feedback/ErrorState";
 import { normalizeApiError } from "../../services/api-error";
 
 export function FoodDetailsPage() {
+  const [confirmation, setConfirmation] = useState<CreatedClaim | null>(null);
   const now = useCurrentTime();
   const { id = "" } = useParams();
   const { state } = useAuth();
 
   const query = usePublicListing(state.user?.id ?? "", id);
+  const recovery = usePendingClaim(state.user?.id ?? "", "reserve", id);
+
+  if (confirmation && confirmation.listingId === id) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-6">
+        <ListingPageHeader
+          title="Reservation confirmed"
+          description="Your food reservation has been successfully created."
+        />
+
+        <Card className="space-y-4">
+          <p role="status" className="font-semibold text-brand">
+            Reservation successful
+          </p>
+
+          <p className="numeric text-number-lg font-bold">
+            {formatQuantity(confirmation.quantity)}
+          </p>
+
+          <p>Portions reserved</p>
+
+          <p className="text-small text-content-secondary">
+            Your reservation is now active. Keep track of the
+            pickup deadline and collection requirements.
+          </p>
+
+          <div className="flex flex-wrap gap-3">
+            <ListingActionLink
+              to={`${ROUTES.RECEIVER.CLAIMS}/${encodeURIComponent(confirmation.id)}`}
+            >
+              View reservation
+            </ListingActionLink>
+
+            <ListingActionLink to={ROUTES.RECEIVER.CLAIMS}>
+              My reservations
+            </ListingActionLink>
+
+            <ListingActionLink to={ROUTES.RECEIVER.BROWSE}>
+              Continue browsing
+            </ListingActionLink>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  if (recovery.request || recovery.invalid) {
+    return <ClaimRecoveryPanel key={`${state.user?.id ?? ""}:${id}`} userId={state.user?.id ?? ""} id={id} operation="reserve" onReserved={setConfirmation} />;
+  }
 
   if (!id) {
     return <ErrorState message="Food listing not found." />;
@@ -146,14 +202,13 @@ export function FoodDetailsPage() {
         </p>
       </Card>
 
-      <Card className="space-y-3">
-        <h2 className="text-heading-2">Reserve food</h2>
-        <p className="text-small text-content-secondary">
-          {available
-            ? "Food reservations will be enabled when the reservation module is completed."
-            : "This food cannot currently be reserved."}
-        </p>
-      </Card>
+      <ReservationForm
+        key={`${state.user?.id ?? ""}:${listing.id}`}
+        userId={state.user?.id ?? ""}
+        listing={listing}
+        available={available}
+        onReserved={setConfirmation}
+      />
     </div>
   );
 }
