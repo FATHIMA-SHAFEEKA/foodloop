@@ -1,3 +1,4 @@
+import { PersonalImpactPanel } from "../../features/impact/components/PersonalImpactPanel";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../app/route-paths";
 import { useAuth } from "../../features/auth/hooks/useAuth";
@@ -122,6 +123,7 @@ export function DonorDashboardPage() {
           </div>
         )}
       </Card>
+      <PersonalImpactPanel />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { PersonalImpactPanel } from "../../features/impact/components/PersonalImpactPanel";
 import { ClaimStatusBadge } from "../../features/claims/components/ClaimStatusBadge";
 import { ROUTES } from "../../app/route-paths";
 import { useAuth } from "../../features/auth/hooks/useAuth";
@@ -145,6 +146,7 @@ export function ReceiverDashboardPage() {
           </div>
         )}
       </Card>
+      <PersonalImpactPanel />
     </div>
   );
 }

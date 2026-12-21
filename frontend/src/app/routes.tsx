@@ -21,10 +21,6 @@ import { LoginPage } from "../pages/public/LoginPage";
 import { RegisterPage } from "../pages/public/RegisterPage";
 
 import {
-  FeaturePlaceholder,
-} from "../pages/shared/FeaturePlaceholder";
-
-import {
   AccessDeniedPage,
 } from "../pages/shared/AccessDeniedPage";
 
@@ -222,12 +218,10 @@ export const appRoutes: RouteObject[] = [
               },
               {
                 path: ROUTES.NOTIFICATIONS,
-                element: (
-                  <FeaturePlaceholder
-                    title="Notifications"
-                    description="View your FoodLoop updates."
-                  />
-                ),
+                lazy: async () => {
+                  const { NotificationsPage } = await import("../pages/shared/NotificationsPage");
+                  return { Component: NotificationsPage };
+                },
               },
             ],
           },
