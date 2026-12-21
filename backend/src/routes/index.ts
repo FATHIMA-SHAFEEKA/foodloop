@@ -1,3 +1,5 @@
+import pickupRouter from "../modules/pickup/pickup.routes.js";
+import claimRouter from "../modules/claims/claim.routes.js";
 import receiverDashboardRouter from
   "../modules/listings/receiver-dashboard.routes.js";
 
@@ -32,6 +34,8 @@ router.use("/users", profileRouter);
 router.use("/categories", categoryRouter);
 
 router.use("/listings", listingRouter);
+router.use("/claims", claimRouter);
+router.use("/pickup", pickupRouter);
 router.use("/donor", donorListingRouter);
 router.use("/receiver", receiverDashboardRouter);
 
