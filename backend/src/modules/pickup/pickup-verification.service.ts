@@ -1,3 +1,4 @@
+import { authConfig } from "../../config/auth.js";
 import {
   runTransaction,
   lockFoodListing,
@@ -118,10 +119,17 @@ export async function verifyPickup(
       select: {
         id: true,
         expiresAt: true,
+        createdAt: true,
+        lastUsedAt: true,
       },
     });
 
-    if (!session) {
+    if (
+      !session ||
+      now.getTime() -
+        (session.lastUsedAt ?? session.createdAt).getTime() >=
+        authConfig.sessionIdleLifetimeMs
+    ) {
       throw new AppError({
         statusCode: 401,
         code: "AUTHENTICATION_REQUIRED",
@@ -245,6 +253,8 @@ export async function verifyPickup(
         credential.expiresAt.getTime(),
         claim.listing.pickupDeadline.getTime(),
         session.expiresAt.getTime(),
+        (session.lastUsedAt ?? session.createdAt).getTime() +
+          authConfig.sessionIdleLifetimeMs,
       ),
     );
 

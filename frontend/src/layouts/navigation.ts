@@ -30,7 +30,7 @@ export const donorNavigation: NavigationItem[] = [
     icon: ListBullets,
   },
   {
-    label: "Claims",
+    label: "Reservations",
     path: ROUTES.DONOR.CLAIMS,
     icon: HandHeart,
   },
@@ -58,7 +58,7 @@ export const receiverNavigation: NavigationItem[] = [
     icon: MagnifyingGlass,
   },
   {
-    label: "My claims",
+    label: "Reservations",
     path: ROUTES.RECEIVER.CLAIMS,
     icon: HandHeart,
   },

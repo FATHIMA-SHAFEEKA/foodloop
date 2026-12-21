@@ -89,7 +89,16 @@ export function DonorDashboardPage() {
       </Card>
 
       <Card className="space-y-4">
-        <h2 className="text-heading-2">Upcoming pickups</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-heading-2">Upcoming pickups</h2>
+
+          <Link
+            to={ROUTES.DONOR.CLAIMS}
+            className="text-small font-semibold text-brand hover:underline"
+          >
+            View all claims
+          </Link>
+        </div>
         {upcomingClaims.length === 0 ? (
           <EmptyState title="No upcoming pickups"
             description="Active reservations will appear here." />
@@ -97,7 +106,7 @@ export function DonorDashboardPage() {
           <div className="divide-y divide-border">
             {upcomingClaims.map((claim) => (
               <Link key={claim.id}
-                to={`${ROUTES.DONOR.LISTINGS}/${claim.listing.id}`}
+                to={`${ROUTES.DONOR.CLAIMS}/${encodeURIComponent(claim.id)}`}
                 className="block py-4 hover:text-brand">
                 <p className="font-semibold">{claim.listing.title}</p>
                 <p className="text-small text-content-secondary">

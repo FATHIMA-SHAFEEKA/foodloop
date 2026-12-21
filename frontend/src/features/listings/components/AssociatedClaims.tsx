@@ -1,3 +1,6 @@
+import { ClaimStatusBadge } from "../../claims/components/ClaimStatusBadge";
+import { DonorClaimDetails } from "../../claims/components/DonorClaimDetails";
+
 import { useState } from "react";
 import { useAssociatedClaims } from "../hooks/useListings";
 import { formatDateTime } from "../utils/listing-format";
@@ -63,7 +66,13 @@ export function AssociatedClaims({
                       </p>
                     )}
                   </div>
-                  <span className="text-small font-semibold">{claim.status}</span>
+                  <ClaimStatusBadge status={claim.status} />
+
+                  <DonorClaimDetails
+                    key={`${userId}:${claim.id}`}
+                    userId={userId}
+                    claimId={claim.id}
+                  />
                 </div>
               ))}
             </div>

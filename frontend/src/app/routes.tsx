@@ -146,12 +146,17 @@ export const appRoutes: RouteObject[] = [
                   },
                   {
                     path: ROUTES.DONOR.CLAIMS,
-                    element: (
-                      <FeaturePlaceholder
-                        title="Incoming claims"
-                        description="Manage claims for your food listings."
-                      />
-                    ),
+                    lazy: async () => {
+                      const { DonorClaimsPage } = await import("../pages/donor/DonorClaimsPage");
+                      return { Component: DonorClaimsPage };
+                    },
+                  },
+                  {
+                    path: `${ROUTES.DONOR.CLAIMS}/:id`,
+                    lazy: async () => {
+                      const { DonorClaimDetailsPage } = await import("../pages/donor/DonorClaimDetailsPage");
+                      return { Component: DonorClaimDetailsPage };
+                    },
                   },
                 ],
               },
@@ -196,12 +201,17 @@ export const appRoutes: RouteObject[] = [
                   },
                   {
                     path: ROUTES.RECEIVER.CLAIMS,
-                    element: (
-                      <FeaturePlaceholder
-                        title="My claims"
-                        description="Manage your food reservations."
-                      />
-                    ),
+                    lazy: async () => {
+                      const { MyReservationsPage } = await import("../pages/receiver/MyReservationsPage");
+                      return { Component: MyReservationsPage };
+                    },
+                  },
+                  {
+                    path: `${ROUTES.RECEIVER.CLAIMS}/:id`,
+                    lazy: async () => {
+                      const { ReservationDetailsPage } = await import("../pages/receiver/ReservationDetailsPage");
+                      return { Component: ReservationDetailsPage };
+                    },
                   },
                 ],
               },
