@@ -1,3 +1,4 @@
+import { ListingGallery } from "../../features/images/ListingGallery";
 import { usePendingClaim } from "../../features/claims/utils/pending-claim";
 import { ClaimRecoveryPanel } from "../../features/claims/components/ClaimRecoveryPanel";
 import { useState } from "react";
@@ -145,6 +146,8 @@ export function FoodDetailsPage() {
         title={listing.title}
         description={`Published by ${donorName}`}
       />
+
+      <ListingGallery listingId={listing.id} />
 
       <Card className="space-y-3">
         <p className="text-small text-content-secondary">

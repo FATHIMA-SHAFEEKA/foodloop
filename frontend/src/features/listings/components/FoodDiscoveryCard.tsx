@@ -1,3 +1,4 @@
+import { ListingGallery } from "../../images/ListingGallery";
 import { useCurrentTime } from "../hooks/useCurrentTime";
 import { ROUTES } from "../../../app/route-paths";
 import { Card } from "../../../components/ui/Card";
@@ -22,6 +23,8 @@ export function FoodDiscoveryCard({
 
   return (
     <Card className="flex h-full min-w-0 flex-col gap-4">
+      {available && <ListingGallery listingId={listing.id} coverOnly />}
+
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="rounded-pill bg-brand-light px-3 py-1 text-caption font-semibold text-brand">
           {listing.category}

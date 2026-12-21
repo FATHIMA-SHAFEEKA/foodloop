@@ -1,3 +1,7 @@
+vi.mock("../../src/features/images/ListingGallery", () => ({
+  ListingGallery: () => null,
+}));
+
 import {
   act,
   cleanup,
