@@ -47,6 +47,9 @@ export function useCategories(userId: string) {
     queryKey: listingKeys.categories(userId),
     queryFn: ({ signal }) => service.getCategories(signal),
     enabled: Boolean(userId),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -55,6 +58,9 @@ export function useDonorDashboard(userId: string) {
     queryKey: listingKeys.donorDashboard(userId),
     queryFn: ({ signal }) => service.getDonorDashboard(signal),
     enabled: Boolean(userId),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -63,6 +69,9 @@ export function useReceiverDashboard(userId: string) {
     queryKey: listingKeys.receiverDashboard(userId),
     queryFn: ({ signal }) => service.getReceiverDashboard(signal),
     enabled: Boolean(userId),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -74,6 +83,9 @@ export function useOwnedListings(
     queryKey: listingKeys.owned(userId, params),
     queryFn: ({ signal }) => service.getOwnedListings(params, signal),
     enabled: Boolean(userId),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -85,6 +97,9 @@ export function useBrowseListings(
     queryKey: listingKeys.discovery(userId, params),
     queryFn: ({ signal }) => service.browseListings(params, signal),
     enabled: Boolean(userId),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -93,6 +108,9 @@ export function useOwnedListing(userId: string, id: string) {
     queryKey: listingKeys.ownedDetail(userId, id),
     queryFn: ({ signal }) => service.getOwnedListing(id, signal),
     enabled: Boolean(userId && id),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -101,6 +119,9 @@ export function usePublicListing(userId: string, id: string) {
     queryKey: listingKeys.publicDetail(userId, id),
     queryFn: ({ signal }) => service.getPublicListing(id, signal),
     enabled: Boolean(userId && id),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -114,6 +135,9 @@ export function useAssociatedClaims(
     queryFn: ({ signal }) =>
       service.getAssociatedClaims(id, params, signal),
     enabled: Boolean(userId && id),
+    // M4 expiry synchronization
+    refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 }
 
