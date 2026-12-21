@@ -1,3 +1,5 @@
+import { createNotificationWorker } from "./modules/notifications/notification-worker.js";
+
 
 import app from "./app.js";
 
@@ -72,6 +74,29 @@ async function main(): Promise<void> {
     },
   });
 
+  const notificationWorker = createNotificationWorker({
+    intervalMs: 15000,
+    batchSize: 50,
+
+    onResult: (result) => {
+      if (result.failed > 0) {
+        logger.warn(
+          {
+            scanned: result.scanned,
+            failed: result.failed,
+          },
+          "Notification batch completed with failures",
+        );
+      }
+    },
+
+    onError: () => {
+      logger.error(
+        "Notification event processing failed",
+      );
+    },
+  });
+
   let stopping = false;
 
   async function stop(
@@ -90,7 +115,10 @@ async function main(): Promise<void> {
     );
 
     try {
-      await expiryScheduler.stop();
+      await Promise.all([
+        expiryScheduler.stop(),
+        notificationWorker.stop(),
+      ]);
 
       await lifecycle.shutdown();
 
@@ -124,6 +152,11 @@ async function main(): Promise<void> {
 
   if (!env.isTest) {
     expiryScheduler.start();
+    notificationWorker.start();
+
+    logger.info(
+      "Notification worker started",
+    );
 
     logger.info(
       "Food listing expiry scheduler started",

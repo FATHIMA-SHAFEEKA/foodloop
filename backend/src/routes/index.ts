@@ -1,3 +1,6 @@
+import impactRoutes from "../modules/impact/impact.routes.js";
+import notificationRouter from "../modules/notifications/notification.routes.js";
+
 import pickupRouter from "../modules/pickup/pickup.routes.js";
 import claimRouter from "../modules/claims/claim.routes.js";
 import receiverDashboardRouter from
@@ -38,5 +41,9 @@ router.use("/claims", claimRouter);
 router.use("/pickup", pickupRouter);
 router.use("/donor", donorListingRouter);
 router.use("/receiver", receiverDashboardRouter);
+
+router.use("/notifications", notificationRouter);
+
+router.use("/impact", impactRoutes);
 
 export default router;

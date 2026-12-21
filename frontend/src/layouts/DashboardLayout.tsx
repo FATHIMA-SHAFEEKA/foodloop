@@ -1,3 +1,6 @@
+import { ROUTES } from "../app/route-paths";
+import { NotificationBadge } from "../features/notifications/components/NotificationBadge";
+
 
 import {
   NavLink,
@@ -79,7 +82,13 @@ export function DashboardLayout() {
                 aria-hidden="true"
               />
 
-              {item.label}
+              <span className="min-w-0 flex-1">
+                {item.label}
+              </span>
+
+              {item.path === ROUTES.NOTIFICATIONS && (
+                <NotificationBadge />
+              )}
             </NavLink>
           ))}
         </nav>
@@ -145,10 +154,18 @@ export function DashboardLayout() {
               ].join(" ")
             }
           >
-            <item.icon
-              size={23}
-              aria-hidden="true"
-            />
+            <span className="relative">
+              <item.icon
+                size={23}
+                aria-hidden="true"
+              />
+
+              {item.path === ROUTES.NOTIFICATIONS && (
+                <span className="absolute -right-3 -top-2">
+                  <NotificationBadge />
+                </span>
+              )}
+            </span>
 
             <span className="text-center text-[10px] leading-tight">
               {item.label}

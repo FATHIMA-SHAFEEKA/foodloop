@@ -1,4 +1,4 @@
-// FoodLoop — Physical Database Schema
+// FoodLoop â€” Physical Database Schema
 // Related issue: TECH-003 (#37)
 // Architecture baseline: ADR-004
 
@@ -395,4 +395,11 @@ model AccountToken {
   @@index([userId, purpose, expiresAt], map: "idx_account_tokens_user")
   @@index([expiresAt], map: "idx_account_tokens_expiry")
   @@map("account_tokens")
+}
+
+model NotificationEventReceipt {
+  eventId     String   @id @map("event_id") @db.Char(36)
+  processedAt DateTime @default(now()) @map("processed_at") @db.DateTime(3)
+
+  @@map("notification_event_receipts")
 }
