@@ -1,3 +1,5 @@
+import type { TransactionClient } from "../../database/transaction.js";
+
 import {
   createHash,
   randomBytes,
@@ -35,6 +37,7 @@ export function hashSessionToken(
 
 export async function createSession(
   userId: string,
+  tx?: TransactionClient,
 ): Promise<CreatedSession> {
   const token = generateSessionToken();
 
@@ -47,7 +50,7 @@ export async function createSession(
       authConfig.sessionAbsoluteLifetimeMs,
   );
 
-  const session = await prisma.session.create({
+  const session = await (tx ?? prisma).session.create({
     data: {
       userId,
       tokenHash,

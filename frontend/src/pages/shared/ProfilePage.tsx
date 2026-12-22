@@ -1,3 +1,5 @@
+import { AccountSecurityPanel } from "../../features/auth/components/AccountSecurityPanel";
+
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -315,38 +317,7 @@ function ProfileEditor({
         </div>
       </form>
 
-      <section className="rounded-panel border border-border bg-background p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-content">
-          Account security
-        </h2>
-
-        <p className="mt-2 text-sm text-content-secondary">
-          Your email address and account role
-          cannot be changed from this page.
-        </p>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <p className="text-xs font-medium text-content-secondary">
-              Account role
-            </p>
-
-            <p className="mt-1 font-medium text-content">
-              {roleLabel}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs font-medium text-content-secondary">
-              Authentication
-            </p>
-
-            <p className="mt-1 font-medium text-content">
-              Password-protected account
-            </p>
-          </div>
-        </div>
-      </section>
+      <AccountSecurityPanel email={user.email} />
     </div>
   );
 }

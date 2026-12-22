@@ -38,6 +38,7 @@ export interface RegisteredAccount
 
 export interface CurrentAccount
   extends AuthUser {
+  emailVerifiedAt?: string | null;
   profile: UserProfile | null;
 }
 

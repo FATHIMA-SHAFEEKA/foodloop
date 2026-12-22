@@ -21,6 +21,12 @@ test("BE-U001: applies default environment values", () => {
 test("BE-U002: parses valid custom configuration", () => {
   const config = parseEnvironment({
     NODE_ENV: "production",
+    APP_PUBLIC_ORIGIN: "https://foodloop.example.test",
+    SMTP_HOST: "smtp.example.test",
+    SMTP_PORT: "587",
+    SMTP_USER: "test-user",
+    SMTP_PASSWORD: "test-fixture-only",
+    EMAIL_FROM: "foodloop@example.test",
     PICKUP_ENCRYPTION_KEY: "ab".repeat(32),
     PICKUP_DIGEST_KEY: "cd".repeat(32),
     HOST: "0.0.0.0",

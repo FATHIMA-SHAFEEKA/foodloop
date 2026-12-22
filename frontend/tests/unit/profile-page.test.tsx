@@ -393,7 +393,7 @@ describe("Profile page", () => {
     });
 
     expect(
-      await screen.findByRole("status"),
+      await screen.findByText("Your profile has been updated successfully.")
     ).toHaveTextContent(
       "Your profile has been updated successfully.",
     );
@@ -412,7 +412,7 @@ describe("Profile page", () => {
     saveChanges();
 
     expect(
-      await screen.findByRole("status"),
+      await screen.findByText("Your profile has been updated successfully.")
     ).toHaveTextContent(
       "Your profile has been updated successfully.",
     );

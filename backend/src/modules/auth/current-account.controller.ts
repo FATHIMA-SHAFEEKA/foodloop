@@ -26,6 +26,7 @@ export const currentAccountController: RequestHandler =
         id: true,
         email: true,
         role: true,
+        emailVerifiedAt: true,
 
         profile: {
           select: {

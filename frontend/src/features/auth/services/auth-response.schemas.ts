@@ -31,6 +31,7 @@ export const registeredAccountSchema =
 
 export const currentAccountSchema =
   authUserSchema.extend({
+    emailVerifiedAt: z.iso.datetime({ offset: true }).nullable().optional(),
     profile: userProfileSchema.nullable(),
   });
 
