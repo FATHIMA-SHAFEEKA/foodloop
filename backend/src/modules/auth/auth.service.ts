@@ -1,3 +1,7 @@
+import {
+  enqueueAccountEmailJob,
+} from "../email/email-job.repository.js";
+
 import { runTransaction } from "../../database/transaction.js";
 import { lockAccount } from "./account-token.repository.js";
 import { createSession } from "./session.service.js";
@@ -30,41 +34,49 @@ export async function registerAccount(
   );
 
   try {
-    const account = await prisma.user.create({
-      data: {
-        email: input.email,
-        passwordHash,
-        role: input.role,
+    return await runTransaction(async (tx) => {
+      const account = await tx.user.create({
+        data: {
+          email: input.email,
+          passwordHash,
+          role: input.role,
 
-        profile: {
-          create: {
-            displayName: input.displayName,
-            phone: input.phone ?? null,
-            organizationName:
-              input.organizationName ?? null,
-            organizationType:
-              input.organizationType ?? null,
+          profile: {
+            create: {
+              displayName: input.displayName,
+              phone: input.phone ?? null,
+              organizationName:
+                input.organizationName ?? null,
+              organizationType:
+                input.organizationType ?? null,
+            },
           },
         },
-      },
 
-      select: {
-        id: true,
-        email: true,
-        role: true,
+        select: {
+          id: true,
+          email: true,
+          role: true,
 
-        profile: {
-          select: {
-            displayName: true,
-            phone: true,
-            organizationName: true,
-            organizationType: true,
+          profile: {
+            select: {
+              displayName: true,
+              phone: true,
+              organizationName: true,
+              organizationType: true,
+            },
           },
         },
-      },
+      });
+
+      await enqueueAccountEmailJob({
+        kind: "EMAIL_VERIFICATION",
+        email: account.email,
+        userId: account.id,
+      }, tx);
+
+      return account;
     });
-
-    return account;
   } catch (error) {
     if (
       error instanceof

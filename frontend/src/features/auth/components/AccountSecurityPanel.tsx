@@ -1,3 +1,8 @@
+import {
+  getPasswordChangeError,
+  redirectAfterPasswordChange,
+} from "../utils/password-change-feedback";
+
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentAccount } from "../services/auth.service";
 import { useRef, useState } from "react";
@@ -22,7 +27,7 @@ interface Props {
 }
 
 export function AccountSecurityPanel({ email }: Props) {
-  const { refreshSession, state } = useAuth();
+  const { state } = useAuth();
 
   const userId = state.user?.id;
 
@@ -129,21 +134,13 @@ export function AccountSecurityPanel({ email }: Props) {
         newPassword: result.data.newPassword,
       });
 
-      setFeedback({
-        type: "success",
-        message:
-          "Password updated. Your previous sessions have been revoked. Please sign in again.",
-      });
-
-      await refreshSession();
-    } catch {
+    } catch (error) {
       setFeedback({
         type: "error",
-        message:
-          "Unable to confirm the password change. Check your current password. If the change may have completed, try signing in with your new password.",
+        message: getPasswordChangeError(error),
       });
 
-      await refreshSession();
+      return;
     } finally {
       setCurrentPassword("");
       setNewPassword("");
@@ -151,6 +148,14 @@ export function AccountSecurityPanel({ email }: Props) {
       setPending(null);
       busy.current = false;
     }
+
+    setFeedback({
+      type: "success",
+      message:
+        "Password updated. Please sign in again.",
+    });
+
+    redirectAfterPasswordChange();
   }
 
   return (

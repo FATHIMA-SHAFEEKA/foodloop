@@ -23,7 +23,7 @@
     "test:unit": "tsx --test tests/unit/*.test.ts",
     "test:api": "tsx --test tests/integration/api-foundation.test.ts tests/integration/middleware.test.ts",
     "test": "npm run test:unit && npm run test:integration",
-    "test:auth": "tsx --test tests/integration/auth-environment.test.ts tests/integration/auth-registration.test.ts tests/integration/auth-login.test.ts tests/integration/auth-session.test.ts tests/integration/auth-logout.test.ts tests/integration/auth-profile.test.ts tests/integration/auth-security.test.ts",
+    "test:auth": "tsx --test --test-concurrency=1 tests/integration/auth-environment.test.ts tests/integration/auth-registration.test.ts tests/integration/auth-login.test.ts tests/integration/auth-session.test.ts tests/integration/auth-logout.test.ts tests/integration/auth-profile.test.ts tests/integration/auth-security.test.ts tests/integration/account-security.test.ts",
     "pretest:auth": "npm run db:generate",
     "test:integration": "tsx --test --test-concurrency=1 tests/integration/*.test.ts",
     "test:listings": "tsx --test --test-concurrency=1 tests/integration/listing-*.test.ts",

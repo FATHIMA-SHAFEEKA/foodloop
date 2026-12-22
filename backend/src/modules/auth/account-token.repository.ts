@@ -46,8 +46,9 @@ export async function lockAccount(
 export async function issueAccountToken(
   userId: string,
   purpose: TokenPurpose,
+  transaction?: TransactionClient,
 ) {
-  return runTransaction(async (tx) => {
+  const operation = async (tx: TransactionClient) => {
     await lockAccount(tx, userId);
 
     const account = await tx.user.findUnique({
@@ -127,7 +128,11 @@ export async function issueAccountToken(
       token,
       expiresAt: record.expiresAt,
     };
-  });
+  };
+
+  return transaction
+    ? operation(transaction)
+    : runTransaction(operation);
 }
 
 export async function consumeAccountToken<T>(

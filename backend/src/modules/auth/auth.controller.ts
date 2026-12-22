@@ -1,5 +1,5 @@
-import { requestEmailVerification } from "./account-security.service.js";
-import { logger } from "../../utils/logger.js";
+
+
 
 import type { RequestHandler } from "express";
 
@@ -31,12 +31,7 @@ export const registerController: RequestHandler =
 
     const account = await registerAccount(input);
 
-    // Registration remains successful if email delivery fails.
-    try {
-      await requestEmailVerification(account.id);
-    } catch {
-      logger.warn("Initial account verification request failed.");
-    }
+
 
     res.setHeader(
       "Cache-Control",

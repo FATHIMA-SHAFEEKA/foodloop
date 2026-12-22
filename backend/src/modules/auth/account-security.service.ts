@@ -8,7 +8,7 @@ import {
 import { authConfig } from "../../config/auth.js";
 import { AppError } from "../../errors/app-error.js";
 import { recordAuditEvent } from "../../utils/audit.js";
-import { logger } from "../../utils/logger.js";
+
 
 import {
   hashPassword,
@@ -16,24 +16,16 @@ import {
 } from "./password.service.js";
 
 import {
-  issueAccountToken,
+
   consumeAccountToken,
   assertUsableAccountToken,
   lockAccount,
-  type TokenPurpose,
+
 } from "./account-token.repository.js";
 
 import {
-  emailConfig,
-  emailTransport,
-  type EmailMessage,
-} from "../email/email.service.js";
-
-import {
-  buildVerificationEmail,
-  buildPasswordResetEmail,
-  buildPasswordChangedEmail,
-} from "../email/email.templates.js";
+  enqueueAccountEmailJob,
+} from "../email/email-job.repository.js";
 
 const genericRecoveryMessage =
   "If the account is eligible, an email will be sent with further instructions.";
@@ -59,55 +51,29 @@ function validateNewPassword(password: string): void {
   }
 }
 
-async function deliverEmail(
-  message: EmailMessage,
-): Promise<boolean> {
-  try {
-    await emailTransport.send(message);
-    return true;
-  } catch {
-    // Never log message content, email links or SMTP credentials.
-    logger.warn("Account security email delivery failed.");
-    return false;
-  }
-}
-
-async function sendAccountToken(
-  userId: string,
-  purpose: TokenPurpose,
-): Promise<void> {
-  const issued = await issueAccountToken(
-    userId,
-    purpose,
-  );
-
-  if (!issued) {
-    return;
-  }
-
-  const message =
-    purpose === "EMAIL_VERIFICATION"
-      ? buildVerificationEmail(
-          issued.email,
-          issued.token,
-          emailConfig.publicOrigin,
-        )
-      : buildPasswordResetEmail(
-          issued.email,
-          issued.token,
-          emailConfig.publicOrigin,
-        );
-
-  await deliverEmail(message);
-}
-
 export async function requestEmailVerification(
   userId: string,
 ) {
-  await sendAccountToken(
-    userId,
-    "EMAIL_VERIFICATION",
-  );
+  const account = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      accountStatus: true,
+      emailVerifiedAt: true,
+    },
+  });
+
+  if (
+    account?.accountStatus === "ACTIVE" &&
+    account.emailVerifiedAt === null
+  ) {
+    await enqueueAccountEmailJob({
+      kind: "EMAIL_VERIFICATION",
+      email: account.email,
+      userId: account.id,
+    });
+  }
 
   return {
     message: genericRecoveryMessage,
@@ -166,22 +132,12 @@ export async function verifyAccountEmail(
 export async function requestPasswordRecovery(
   email: string,
 ) {
-  const account = await prisma.user.findUnique({
-    where: {
-      email: email.trim().toLowerCase(),
-    },
-    select: {
-      id: true,
-      accountStatus: true,
-    },
+  // The public API performs the same queue insertion
+  // whether or not the account exists.
+  await enqueueAccountEmailJob({
+    kind: "PASSWORD_RECOVERY",
+    email,
   });
-
-  if (account?.accountStatus === "ACTIVE") {
-    await sendAccountToken(
-      account.id,
-      "PASSWORD_RESET",
-    );
-  }
 
   return {
     message: genericRecoveryMessage,
@@ -239,6 +195,12 @@ async function updateAccountPassword(
     },
   });
 
+  await enqueueAccountEmailJob({
+    kind: "PASSWORD_CHANGED",
+    email: account.email,
+    userId,
+  }, tx);
+
   return account;
 }
 
@@ -258,7 +220,7 @@ export async function resetAccountPassword(
     newPassword,
   );
 
-  const account = await consumeAccountToken(
+  await consumeAccountToken(
     token,
     "PASSWORD_RESET",
     async (tx, userId, now) => {
@@ -273,9 +235,7 @@ export async function resetAccountPassword(
     },
   );
 
-  await deliverEmail(
-    buildPasswordChangedEmail(account.email),
-  );
+
 
   return {
     passwordUpdated: true,
@@ -323,7 +283,7 @@ export async function changeAccountPassword(
     newPassword,
   );
 
-  const account = await runTransaction(async (tx) => {
+  await runTransaction(async (tx) => {
     await lockAccount(tx, userId);
 
     const now = new Date();
@@ -381,9 +341,7 @@ export async function changeAccountPassword(
     );
   });
 
-  await deliverEmail(
-    buildPasswordChangedEmail(account.email),
-  );
+
 
   return {
     passwordUpdated: true,

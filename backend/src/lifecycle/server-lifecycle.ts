@@ -15,7 +15,9 @@ export interface ServerLifecycleOptions {
 
 export interface ServerLifecycle {
   server: Server;
-  shutdown: () => Promise<void>;
+  shutdown: (
+    stopWorkers?: () => Promise<void>,
+  ) => Promise<void>;
 }
 
 function listen(
@@ -87,23 +89,41 @@ export async function startServer(
 
   let shutdownPromise: Promise<void> | undefined;
 
-  function shutdown(): Promise<void> {
+  function shutdown(
+    stopWorkers?: () => Promise<void>,
+  ): Promise<void> {
     if (shutdownPromise) {
       return shutdownPromise;
     }
 
-    shutdownPromise = performShutdown();
+    shutdownPromise = performShutdown(stopWorkers);
 
     return shutdownPromise;
   }
 
-  async function performShutdown(): Promise<void> {
+  async function performShutdown(
+    stopWorkers?: () => Promise<void>,
+  ): Promise<void> {
     let timeout: ReturnType<typeof setTimeout>
       | undefined;
 
     const cleanup = async (): Promise<void> => {
+      const results = await Promise.allSettled([
+        closeServer(server),
+
+        Promise.resolve().then(
+          () => stopWorkers?.(),
+        ),
+      ]);
+
       try {
-        await closeServer(server);
+        const failure = results.find(
+          (result) => result.status === "rejected",
+        );
+
+        if (failure?.status === "rejected") {
+          throw failure.reason;
+        }
       } finally {
         await options.disconnect();
       }

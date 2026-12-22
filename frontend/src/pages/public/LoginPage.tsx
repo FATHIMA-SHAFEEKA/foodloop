@@ -1,3 +1,7 @@
+import {
+  hasPasswordChangeNotice,
+} from "../../features/auth/utils/password-change-feedback";
+
 import { useState } from "react";
 
 import {
@@ -76,6 +80,10 @@ function getRegistrationState(state: unknown) {
 export function LoginPage() {
   const location = useLocation();
 
+  const passwordChanged = hasPasswordChangeNotice(
+    location.search,
+  );
+
   const { login } = useAuth();
 
   const registration =
@@ -121,6 +129,16 @@ export function LoginPage() {
       title="Welcome back"
       description="Sign in to your FoodLoop account and continue making a difference."
     >
+      {passwordChanged && (
+        <div
+          role="status"
+          className="mb-6 rounded-control border border-green-200 bg-green-50 p-4 text-small text-green-800"
+        >
+          If you have just changed your password,
+          sign in using your updated password.
+        </div>
+      )}
+
       {registration.registered && (
         <div
           role="status"

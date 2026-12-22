@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { before, after, test } from "node:test";
 
 import {
@@ -36,6 +36,28 @@ const {
   "../../src/modules/auth/password.service.js"
 );
 
+const {
+  createEmailPayloadCipher,
+} = await import(
+  "../../src/modules/email/email-payload.crypto.js"
+);
+
+const {
+  processAccountEmailBatch,
+} = await import(
+  "../../src/modules/email/email.worker.js"
+);
+
+const queueCipher = createEmailPayloadCipher(
+  randomBytes(32).toString("hex"),
+);
+
+const queueTestAccountIds: string[] = [];
+const queueTestEmails: string[] = [];
+const queueTestJobIds: string[] = [];
+
+let queueDatabaseVerified = false;
+
 const fixtures = createListingFixtures();
 
 const originalPassword =
@@ -54,7 +76,12 @@ function publicPost(path: string) {
 }
 
 async function account() {
-  return fixtures.createAccount("RECEIVER");
+  const created = await fixtures.createAccount("RECEIVER");
+
+  queueTestAccountIds.push(created.id);
+  queueTestEmails.push(created.email);
+
+  return created;
 }
 
 async function storedAccount(userId: string) {
@@ -80,6 +107,17 @@ async function tokenFor(
 before(async () => {
   await fixtures.connect();
 
+  const rows = await prisma.$queryRaw<
+    Array<{ databaseName: string }>
+  >`SELECT DATABASE() AS databaseName`;
+
+  assert.equal(
+    rows[0]?.databaseName,
+    "foodloop_test",
+  );
+
+  queueDatabaseVerified = true;
+
   assert.equal(emailConfig.mode, "memory");
 
   memoryEmailTransport.clear();
@@ -87,7 +125,34 @@ before(async () => {
 
 after(async () => {
   memoryEmailTransport.clear();
-  await fixtures.cleanup();
+
+  try {
+    if (queueDatabaseVerified) {
+      await prisma.accountEmailJob.deleteMany({
+        where: {
+          OR: [
+            {
+              id: {
+                in: queueTestJobIds,
+              },
+            },
+            {
+              userId: {
+                in: queueTestAccountIds,
+              },
+            },
+            {
+              recipientEmail: {
+                in: queueTestEmails,
+              },
+            },
+          ],
+        },
+      });
+    }
+  } finally {
+    await fixtures.cleanup();
+  }
 });
 
 test("SEC-I001: recovery response hides account existence", async () => {
@@ -95,14 +160,17 @@ test("SEC-I001: recovery response hides account existence", async () => {
 
   memoryEmailTransport.clear();
 
+  const unknownEmail =
+    `${randomUUID()}@example.test`;
+
+  queueTestEmails.push(unknownEmail);
+
   const existing = await publicPost("/forgot-password")
     .send({ email: user.email })
     .expect(200);
 
   const unknown = await publicPost("/forgot-password")
-    .send({
-      email: `${randomUUID()}@example.test`,
-    })
+    .send({ email: unknownEmail })
     .expect(200);
 
   assert.deepEqual(existing.body, unknown.body);
@@ -111,6 +179,53 @@ test("SEC-I001: recovery response hides account existence", async () => {
     existing.headers["cache-control"],
     "no-store",
   );
+
+  assert.equal(
+    memoryEmailTransport.messages.length,
+    0,
+  );
+
+  const jobs = await prisma.accountEmailJob.findMany({
+    where: {
+      kind: "PASSWORD_RECOVERY",
+      recipientEmail: {
+        in: [user.email, unknownEmail],
+      },
+    },
+  });
+
+  queueTestJobIds.push(
+    ...jobs.map((job) => job.id),
+  );
+
+  assert.equal(jobs.length, 2);
+
+  for (const job of jobs) {
+    assert.equal(job.status, "PENDING");
+    assert.equal(job.userId, null);
+    assert.equal(job.accountTokenId, null);
+    assert.equal(job.payloadCiphertext, null);
+  }
+
+  assert.equal(
+    await prisma.accountToken.count({
+      where: {
+        userId: user.id,
+        purpose: "PASSWORD_RESET",
+      },
+    }),
+    0,
+  );
+
+  const processed = await processAccountEmailBatch({
+    cipher: queueCipher,
+    transport: memoryEmailTransport,
+    publicOrigin: emailConfig.publicOrigin,
+    batchSize: 10,
+  });
+
+  assert.equal(processed.delivered, 1);
+  assert.equal(processed.discarded, 1);
 
   assert.equal(
     memoryEmailTransport.messages.length,
@@ -311,6 +426,19 @@ test("SEC-I007: password reset updates the password securely", async () => {
     });
 
   assert.ok(consumed.consumedAt);
+
+  const notice = await prisma.accountEmailJob.findFirst({
+    where: {
+      kind: "PASSWORD_CHANGED",
+      userId: user.id,
+      recipientEmail: user.email,
+    },
+  });
+
+  assert.ok(notice);
+  assert.equal(notice.status, "PENDING");
+  assert.equal(notice.accountTokenId, null);
+  assert.equal(notice.payloadCiphertext, null);
 });
 
 test("SEC-I008: password reset revokes every existing session", async () => {
@@ -451,6 +579,18 @@ test("SEC-I011: authenticated password change revokes sessions", async () => {
     });
 
   assert.ok(stored.invalidatedAt);
+
+  assert.equal(
+    await prisma.accountEmailJob.count({
+      where: {
+        kind: "PASSWORD_CHANGED",
+        userId: user.id,
+        recipientEmail: user.email,
+        status: "PENDING",
+      },
+    }),
+    1,
+  );
 });
 
 test("SEC-I012: password change requires authentication", async () => {
@@ -586,4 +726,34 @@ test("SEC-I016: repeated token issuance respects cooldown", async () => {
     }),
     1,
   );
+});
+
+test("SEC-Q005: resend verification creates a pending email job", async () => {
+  const user = await account();
+
+  memoryEmailTransport.clear();
+
+  await fixtures.post(
+    user,
+    "/auth/resend-verification",
+  ).send({}).expect(200);
+
+  assert.equal(
+    memoryEmailTransport.messages.length,
+    0,
+  );
+
+  const job =
+    await prisma.accountEmailJob.findFirst({
+      where: {
+        kind: "EMAIL_VERIFICATION",
+        userId: user.id,
+        recipientEmail: user.email,
+      },
+    });
+
+  assert.ok(job);
+  assert.equal(job.status, "PENDING");
+  assert.equal(job.accountTokenId, null);
+  assert.equal(job.payloadCiphertext, null);
 });
