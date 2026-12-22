@@ -1,3 +1,11 @@
+import { createAccountEmailWorker } from "./modules/email/email.worker.js";
+import { loadEmailPayloadCipher } from "./modules/email/email-payload.crypto.js";
+
+import {
+  emailConfig,
+  emailTransport,
+} from "./modules/email/email.service.js";
+
 import { createNotificationWorker } from "./modules/notifications/notification-worker.js";
 
 
@@ -6,6 +14,7 @@ import app from "./app.js";
 import { env } from "./config/env.js";
 
 import {
+  prisma,
   connectDatabase,
   disconnectDatabase,
 } from "./database/prisma.js";
@@ -23,6 +32,36 @@ import {
 async function main(): Promise<void> {
   logger.info("Starting FoodLoop API");
 
+  const emailWorker = env.isTest
+    ? undefined
+    : createAccountEmailWorker({
+        cipher: loadEmailPayloadCipher(),
+        transport: emailTransport,
+        publicOrigin: emailConfig.publicOrigin,
+
+        intervalMs: 5000,
+        batchSize: 10,
+
+        onResult: (result) => {
+          if (
+            result.scanned > 0 ||
+            result.expired > 0 ||
+            result.purged > 0
+          ) {
+            logger.info(
+              result,
+              "Account email queue batch completed",
+            );
+          }
+        },
+
+        onError: () => {
+          logger.error(
+            "Account email queue processing failed",
+          );
+        },
+      });
+
   const lifecycle = await startServer({
     app,
     host: env.host,
@@ -31,6 +70,14 @@ async function main(): Promise<void> {
 
     connect: async () => {
       await connectDatabase();
+
+      if (!env.isTest) {
+        // Ensure the email queue migration exists
+        // before accepting application requests.
+        await prisma.accountEmailJob.findFirst({
+          select: { id: true },
+        });
+      }
 
       logger.info(
         "Database connection established",
@@ -115,12 +162,29 @@ async function main(): Promise<void> {
     );
 
     try {
-      await Promise.all([
-        expiryScheduler.stop(),
-        notificationWorker.stop(),
-      ]);
+      await lifecycle.shutdown(async () => {
+        const results = await Promise.allSettled([
+          Promise.resolve().then(
+            () => expiryScheduler.stop(),
+          ),
 
-      await lifecycle.shutdown();
+          Promise.resolve().then(
+            () => notificationWorker.stop(),
+          ),
+
+          Promise.resolve().then(
+            () => emailWorker?.stop(),
+          ),
+        ]);
+
+        const failure = results.find(
+          (result) => result.status === "rejected",
+        );
+
+        if (failure?.status === "rejected") {
+          throw failure.reason;
+        }
+      });
 
       logger.info(
         "FoodLoop API shutdown completed",
@@ -153,9 +217,10 @@ async function main(): Promise<void> {
   if (!env.isTest) {
     expiryScheduler.start();
     notificationWorker.start();
+    emailWorker?.start();
 
     logger.info(
-      "Notification worker started",
+      "Notification and account email workers started",
     );
 
     logger.info(

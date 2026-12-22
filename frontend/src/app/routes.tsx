@@ -1,3 +1,5 @@
+import { AccountSecurityPage } from "../pages/public/AccountSecurityPage";
+
 import { Navigate } from "react-router-dom";
 
 import type { RouteObject } from "react-router-dom";
@@ -49,6 +51,18 @@ export const appRoutes: RouteObject[] = [
         element: <PublicLayout />,
 
         children: [
+          {
+            path: "/forgot-password",
+            element: <AccountSecurityPage key="forgot" mode="forgot" />,
+          },
+          {
+            path: "/reset-password",
+            element: <AccountSecurityPage key="reset" mode="reset" />,
+          },
+          {
+            path: "/verify-email",
+            element: <AccountSecurityPage key="verify" mode="verify" />,
+          },
           {
             path: ROUTES.HOME,
             element: <HomePage />,

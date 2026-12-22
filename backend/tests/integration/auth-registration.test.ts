@@ -122,6 +122,14 @@ before(async () => {
 after(async () => {
   try {
     if (databaseVerified) {
+      await prisma.accountEmailJob.deleteMany({
+        where: {
+          recipientEmail: {
+            in: testEmails,
+          },
+        },
+      });
+
       await prisma.user.deleteMany({
         where: {
           email: {
@@ -457,4 +465,43 @@ test("AUTH-I012: enforces registration rate limiting", async () => {
   });
 
   assert.equal(account, null);
+});
+
+test("SEC-Q004: registration persists the initial verification job", async () => {
+  assert.ok(receiverId);
+
+  const jobs = await prisma.accountEmailJob.findMany({
+    where: {
+      kind: "EMAIL_VERIFICATION",
+      userId: receiverId,
+      recipientEmail: receiverEmail,
+    },
+  });
+
+  assert.equal(jobs.length, 1);
+
+  assert.equal(
+    jobs[0]?.status,
+    "PENDING",
+  );
+
+  assert.equal(
+    jobs[0]?.accountTokenId,
+    null,
+  );
+
+  assert.equal(
+    jobs[0]?.payloadCiphertext,
+    null,
+  );
+
+  assert.equal(
+    await prisma.accountToken.count({
+      where: {
+        userId: receiverId,
+        purpose: "EMAIL_VERIFICATION",
+      },
+    }),
+    0,
+  );
 });

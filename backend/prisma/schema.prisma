@@ -403,3 +403,50 @@ model NotificationEventReceipt {
 
   @@map("notification_event_receipts")
 }
+
+// ============================================================
+// ACCOUNT SECURITY EMAIL QUEUE
+// ============================================================
+
+enum AccountEmailJobKind {
+  EMAIL_VERIFICATION
+  PASSWORD_RECOVERY
+  PASSWORD_CHANGED
+}
+
+enum AccountEmailJobStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  DISCARDED
+  FAILED
+}
+
+model AccountEmailJob {
+  id                String                @id @default(uuid()) @db.Char(36)
+  kind              AccountEmailJobKind
+  status            AccountEmailJobStatus @default(PENDING)
+
+  userId            String?  @map("user_id") @db.Char(36)
+  recipientEmail    String?  @map("recipient_email") @db.VarChar(254)
+
+  accountTokenId    String?  @map("account_token_id") @db.Char(36)
+  payloadCiphertext Bytes?   @map("payload_ciphertext") @db.VarBinary(2048)
+  payloadKeyVersion String?  @map("payload_key_version") @db.VarChar(32)
+
+  attempts          Int      @default(0) @db.UnsignedInt
+  availableAt       DateTime @default(now()) @map("available_at") @db.DateTime(3)
+  expiresAt         DateTime @map("expires_at") @db.DateTime(3)
+
+  leaseToken        String?   @map("lease_token") @db.Char(36)
+  leaseUntil        DateTime? @map("lease_until") @db.DateTime(3)
+
+  createdAt         DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  completedAt       DateTime? @map("completed_at") @db.DateTime(3)
+
+  @@index([status, availableAt], map: "idx_email_jobs_available")
+  @@index([status, leaseUntil], map: "idx_email_jobs_lease")
+  @@index([expiresAt], map: "idx_email_jobs_expiry")
+  @@index([completedAt], map: "idx_email_jobs_completed")
+  @@map("account_email_jobs")
+}

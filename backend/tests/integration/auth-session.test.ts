@@ -420,10 +420,7 @@ test(
     assert.deepEqual(
       Object.keys(response.body.data).sort(),
       [
-        "email",
-        "id",
-        "profile",
-        "role",
+        "email", "emailVerifiedAt", "id", "profile", "role",
       ],
     );
 

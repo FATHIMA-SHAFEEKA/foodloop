@@ -1,3 +1,6 @@
+
+
+
 import type { RequestHandler } from "express";
 
 import { sendSuccess } from
@@ -13,11 +16,10 @@ import type {
 
 import {
   registerAccount,
-  authenticateCredentials,
+  authenticateAndCreateSession,
 } from "./auth.service.js";
 
-import { createSession } from
-  "./session.service.js";
+
 
 import { setSessionCookie } from
   "./session-cookie.js";
@@ -28,6 +30,8 @@ export const registerController: RequestHandler =
       getValidatedData<RegisterInput>(res);
 
     const account = await registerAccount(input);
+
+
 
     res.setHeader(
       "Cache-Control",
@@ -42,10 +46,8 @@ export const loginController: RequestHandler =
     const input =
       getValidatedData<LoginInput>(res);
 
-    const user =
-      await authenticateCredentials(input);
-
-    const session = await createSession(user.id);
+    const { user, session } =
+      await authenticateAndCreateSession(input);
 
     setSessionCookie(
       res,

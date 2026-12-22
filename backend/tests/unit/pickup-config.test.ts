@@ -109,6 +109,12 @@ test("M3-U036: production environment requires pickup keys", () => {
 test("M3-U037: production accepts valid pickup configuration", () => {
   const config = parseEnvironment({
     NODE_ENV: "production",
+    APP_PUBLIC_ORIGIN: "https://foodloop.example.test",
+    SMTP_HOST: "smtp.example.test",
+    SMTP_PORT: "587",
+    SMTP_USER: "test-user",
+    SMTP_PASSWORD: "test-fixture-only",
+    EMAIL_FROM: "foodloop@example.test",
     ...validKeys(),
   });
 

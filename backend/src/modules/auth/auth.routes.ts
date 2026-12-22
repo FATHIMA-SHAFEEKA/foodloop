@@ -1,4 +1,5 @@
 import { Router } from "express";
+import accountSecurityRouter from "./account-security.routes.js";
 
 import { authConfig } from
   "../../config/auth.js";
@@ -49,6 +50,8 @@ import {
 } from "./logout.controller.js";
 
 const router = Router();
+
+router.use(accountSecurityRouter);
 
 const registrationRateLimiter =
   createApiRateLimiter({

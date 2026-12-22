@@ -1,3 +1,11 @@
+import {
+  enqueueAccountEmailJob,
+} from "../email/email-job.repository.js";
+
+import { runTransaction } from "../../database/transaction.js";
+import { lockAccount } from "./account-token.repository.js";
+import { createSession } from "./session.service.js";
+
 import { prisma } from "../../database/prisma.js";
 
 import { Prisma } from
@@ -26,41 +34,49 @@ export async function registerAccount(
   );
 
   try {
-    const account = await prisma.user.create({
-      data: {
-        email: input.email,
-        passwordHash,
-        role: input.role,
+    return await runTransaction(async (tx) => {
+      const account = await tx.user.create({
+        data: {
+          email: input.email,
+          passwordHash,
+          role: input.role,
 
-        profile: {
-          create: {
-            displayName: input.displayName,
-            phone: input.phone ?? null,
-            organizationName:
-              input.organizationName ?? null,
-            organizationType:
-              input.organizationType ?? null,
+          profile: {
+            create: {
+              displayName: input.displayName,
+              phone: input.phone ?? null,
+              organizationName:
+                input.organizationName ?? null,
+              organizationType:
+                input.organizationType ?? null,
+            },
           },
         },
-      },
 
-      select: {
-        id: true,
-        email: true,
-        role: true,
+        select: {
+          id: true,
+          email: true,
+          role: true,
 
-        profile: {
-          select: {
-            displayName: true,
-            phone: true,
-            organizationName: true,
-            organizationType: true,
+          profile: {
+            select: {
+              displayName: true,
+              phone: true,
+              organizationName: true,
+              organizationType: true,
+            },
           },
         },
-      },
+      });
+
+      await enqueueAccountEmailJob({
+        kind: "EMAIL_VERIFICATION",
+        email: account.email,
+        userId: account.id,
+      }, tx);
+
+      return account;
     });
-
-    return account;
   } catch (error) {
     if (
       error instanceof
@@ -83,9 +99,9 @@ const dummyPasswordHash = await hashPassword(
   "FoodLoop-Internal-Dummy-Password",
 );
 
-export async function authenticateCredentials(
+async function validateCredentialSnapshot(
   input: LoginInput,
-): Promise<AuthenticatedUser> {
+) {
   const account = await prisma.user.findUnique({
     where: {
       email: input.email,
@@ -121,8 +137,70 @@ export async function authenticateCredentials(
   }
 
   return {
-    id: account.id,
-    email: account.email,
-    role: account.role,
+    user: {
+      id: account.id,
+      email: account.email,
+      role: account.role,
+    },
+    passwordHash: account.passwordHash,
   };
+}
+
+export async function authenticateCredentials(
+  input: LoginInput,
+): Promise<AuthenticatedUser> {
+  const snapshot = await validateCredentialSnapshot(input);
+  return snapshot.user;
+}
+
+export async function authenticateAndCreateSession(
+  input: LoginInput,
+) {
+  const snapshot = await validateCredentialSnapshot(input);
+
+  return runTransaction(async (tx) => {
+    await lockAccount(tx, snapshot.user.id);
+
+    const current = await tx.user.findUnique({
+      where: {
+        id: snapshot.user.id,
+      },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        accountStatus: true,
+        passwordHash: true,
+      },
+    });
+
+    if (
+      !current ||
+      current.accountStatus !== "ACTIVE" ||
+      current.passwordHash !== snapshot.passwordHash ||
+      current.email !== snapshot.user.email
+    ) {
+      throw new AppError({
+        statusCode: 401,
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid email or password.",
+      });
+    }
+
+    const session = await createSession(
+      current.id,
+      tx,
+    );
+
+    const user: AuthenticatedUser = {
+      id: current.id,
+      email: current.email,
+      role: current.role,
+    };
+
+    return {
+      user,
+      session,
+    };
+  });
 }
