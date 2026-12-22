@@ -54,31 +54,68 @@ reservation and collection transactions.
 
 ## 5. Automated verification
 
-Latest targeted M5 integration result:
+Verification date: 2026-12-22.
 
-- Tests: 29
-- Passed: 29
-- Failed: 0
-- Skipped: 0
+### 5.1 Targeted notification and impact verification
+
+| Result | Count |
+| --- | ---: |
+| Tests executed | 32 |
+| Passed | 32 |
+| Failed | 0 |
+| Skipped | 0 |
 
 Notification identifier unit tests previously passed: 5.
 
-Cumulative passing test inventory:
+### 5.2 Final acceptance coverage
 
-- Backend: 546
-- Frontend: 258
-- Total: 804
+M5-I030 verifies that a rejected reservation does
+not create a successful claim event or modify listing
+inventory.
 
-The cumulative inventory is not a fresh combined
-regression result.
+M5-I031 injects a notification delivery failure after
+partial delivery and verifies that:
 
-Additional verification:
+- Committed listing inventory remains unchanged.
+- Committed claim records remain unchanged.
+- Subsequent delivery can be retried.
+- Previously delivered notifications are not duplicated.
 
-- Backend typecheck passed.
+M5-I032 verifies that previously completed collection
+quantities remain included in donor and receiver impact
+after the associated listing is cancelled.
+
+### 5.3 Regression and compilation verification
+
+Final local automated regression results:
+
+| Test category | Passed |
+| --- | ---: |
+| Backend unit tests | 234 |
+| Backend integration tests | 407 |
+| Frontend unit and component tests | 305 |
+| Total | 946 |
+
+Failed tests: 0.
+Skipped tests: 0.
+
+Frontend regression completed across 27 test files.
+
+- Complete backend regression passed.
+- Complete sequential frontend regression passed.
+- Backend application typecheck passed.
 - Backend test typecheck passed.
-- Backend production build passed.
-- Frontend typecheck and build passed at earlier checkpoints.
+- Backend production compilation passed.
+- Frontend typecheck passed.
+- Frontend production build passed.
+- Isolated test database migration status verified.
 - Git diff verification passed.
+
+The controlled notification failure test verifies business
+state isolation at the notification projection boundary.
+
+Production monitoring, multi-process failure recovery
+and deployment verification remain separate release gates.
 
 ## 6. Verified business workflow
 
@@ -103,7 +140,7 @@ After successful pickup verification and collection:
 
 ## 7. Known limitations and deferred release checks
 
-- Full combined regression remains pending.
+- Production environment regression remains pending.
 - Browser-based notification and impact QA remains pending.
 - Independent multi-process worker crash recovery is unverified.
 - Persistent retry backoff is not implemented.
@@ -111,8 +148,9 @@ After successful pickup verification and collection:
 - Query performance requires production-scale evaluation.
 - Worker shutdown does not have a verified hard time limit.
 - Test event receipt cleanup requires improvement.
-- Notification delivery failure isolation requires explicit
-  fault-injection verification.
+- Controlled notification delivery failure isolation has passed.
+  Worker-level crash recovery and production retry monitoring
+  remain subject to further verification.
 - Expiry notification projection requires targeted verification.
 - Production deployment and monitoring remain pending.
 

@@ -164,11 +164,12 @@ export async function projectClaimEvent(
 
 export async function processClaimNotification(
   event: ClaimEvent,
+  deliver: typeof deliverNotification = deliverNotification,
 ): Promise<number> {
   const notifications = await projectClaimEvent(event);
 
   for (const notification of notifications) {
-    await deliverNotification(notification);
+    await deliver(notification);
   }
 
   return notifications.length;

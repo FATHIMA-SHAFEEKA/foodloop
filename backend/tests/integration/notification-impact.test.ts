@@ -733,3 +733,216 @@ test("M5-I029: background worker processes events and persists receipts", async 
     2,
   );
 });
+
+test("M5-I030: rejected reservation produces no success event", async () => {
+  const testDonor = await fixtures.createAccount("DONOR");
+  const testReceiver = await fixtures.createAccount("RECEIVER");
+
+  const category = await fixtures.createCategory();
+
+  const listing = await fixtures.publish(
+    testDonor,
+    category.id,
+  );
+
+  const beforeListing = await prisma.foodListing.findUniqueOrThrow({
+    where: { id: listing.id },
+  });
+
+  const beforeEvents = await prisma.auditLog.count({
+    where: {
+      actorId: testReceiver.id,
+      entityType: "CLAIM",
+      action: "CLAIM_CREATED",
+    },
+  });
+
+  const response = await fixtures
+    .post(testReceiver, "/claims")
+    .send({
+      listingId: listing.id,
+      quantity: beforeListing.availableQuantity + 1,
+      acknowledged: true,
+    });
+
+  assert.equal(response.status, 409);
+
+  assert.equal(
+    await prisma.claim.count({
+      where: {
+        listingId: listing.id,
+      },
+    }),
+    0,
+  );
+
+  assert.equal(
+    await prisma.auditLog.count({
+      where: {
+        actorId: testReceiver.id,
+        entityType: "CLAIM",
+        action: "CLAIM_CREATED",
+      },
+    }),
+    beforeEvents,
+  );
+
+  const afterListing = await prisma.foodListing.findUniqueOrThrow({
+    where: { id: listing.id },
+  });
+
+  assert.deepEqual(afterListing, beforeListing);
+});
+
+test("M5-I031: notification failure preserves committed business state", async () => {
+  const testDonor = await fixtures.createAccount("DONOR");
+  const testReceiver = await fixtures.createAccount("RECEIVER");
+
+  const category = await fixtures.createCategory();
+
+  const listing = await fixtures.publish(
+    testDonor,
+    category.id,
+  );
+
+  const reservation = await fixtures
+    .post(testReceiver, "/claims")
+    .send({
+      listingId: listing.id,
+      quantity: 3,
+      acknowledged: true,
+    })
+    .expect(201);
+
+  const claimId = reservation.body.data.id as string;
+
+  const event = await prisma.auditLog.findFirstOrThrow({
+    where: {
+      entityType: "CLAIM",
+      entityId: claimId,
+      action: "CLAIM_CREATED",
+    },
+  });
+
+  const input = {
+    id: event.id,
+    action: event.action,
+    entityId: claimId,
+    createdAt: event.createdAt,
+  };
+
+  const beforeListing = await prisma.foodListing.findUniqueOrThrow({
+    where: { id: listing.id },
+  });
+
+  const beforeClaim = await prisma.claim.findUniqueOrThrow({
+    where: { id: claimId },
+  });
+
+  let attempts = 0;
+
+  await assert.rejects(
+    processClaimNotification(input, async (notification) => {
+      attempts += 1;
+
+      if (attempts === 2) {
+        throw new Error("Simulated notification delivery failure.");
+      }
+
+      return deliverNotification(notification);
+    }),
+    /Simulated notification delivery failure/,
+  );
+
+  assert.equal(attempts, 2);
+
+  assert.deepEqual(
+    await prisma.foodListing.findUniqueOrThrow({
+      where: { id: listing.id },
+    }),
+    beforeListing,
+  );
+
+  assert.deepEqual(
+    await prisma.claim.findUniqueOrThrow({
+      where: { id: claimId },
+    }),
+    beforeClaim,
+  );
+
+  assert.equal(
+    await prisma.notification.count({
+      where: { entityId: claimId },
+    }),
+    1,
+  );
+
+  assert.equal(
+    await processClaimNotification(input),
+    2,
+  );
+
+  assert.equal(
+    await prisma.notification.count({
+      where: { entityId: claimId },
+    }),
+    2,
+  );
+
+  assert.deepEqual(
+    await prisma.foodListing.findUniqueOrThrow({
+      where: { id: listing.id },
+    }),
+    beforeListing,
+  );
+
+  assert.deepEqual(
+    await prisma.claim.findUniqueOrThrow({
+      where: { id: claimId },
+    }),
+    beforeClaim,
+  );
+});
+
+test("M5-I032: completed portions remain in impact after listing cancellation", async () => {
+  const [beforeDonor, beforeReceiver] = await Promise.all([
+    fixtures.get(donor, "/impact/me").expect(200),
+    fixtures.get(receiver, "/impact/me").expect(200),
+  ]);
+
+  assert.equal(beforeDonor.body.data.lifetime.portions, 5);
+  assert.equal(beforeReceiver.body.data.lifetime.portions, 5);
+
+  await fixtures
+    .post(donor, `/listings/${workflowListingId}/cancel`)
+    .send({})
+    .expect(200);
+
+  const listing = await prisma.foodListing.findUniqueOrThrow({
+    where: { id: workflowListingId },
+  });
+
+  assert.equal(listing.status, "CANCELLED");
+  assert.equal(listing.collectedQuantity, 5);
+
+  const claim = await prisma.claim.findUniqueOrThrow({
+    where: { id: workflowClaimId },
+  });
+
+  assert.equal(claim.status, "COLLECTED");
+
+  const [afterDonor, afterReceiver] = await Promise.all([
+    fixtures.get(donor, "/impact/me").expect(200),
+    fixtures.get(receiver, "/impact/me").expect(200),
+  ]);
+
+  assert.deepEqual(
+    afterDonor.body.data.lifetime,
+    beforeDonor.body.data.lifetime,
+  );
+
+  assert.deepEqual(
+    afterReceiver.body.data.lifetime,
+    beforeReceiver.body.data.lifetime,
+  );
+});
