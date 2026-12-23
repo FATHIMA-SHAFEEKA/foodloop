@@ -27,7 +27,8 @@
     "pretest:auth": "npm run db:generate",
     "test:integration": "tsx --test --test-concurrency=1 tests/integration/*.test.ts",
     "test:listings": "tsx --test --test-concurrency=1 tests/integration/listing-*.test.ts",
-    "pretest": "npm run db:generate"
+    "pretest": "npm run db:generate",
+    "test:e2e": "playwright test"
   },
   "keywords": [],
   "author": "",
@@ -48,6 +49,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",

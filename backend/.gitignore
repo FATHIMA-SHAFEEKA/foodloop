@@ -15,3 +15,7 @@ src/generated/prisma/
 .claude/
 .windsurf/
 skills-lock.json
+
+# Browser E2E test artifacts
+/test-results/
+/playwright-report/
