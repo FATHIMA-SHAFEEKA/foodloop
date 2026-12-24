@@ -1,3 +1,5 @@
+import { isMariaDbCheckConstraintError } from "../helpers/mariadb-constraint-error.js";
+
 
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -81,7 +83,7 @@ function hasPrismaCode(
   );
 }
 
-function isConstraintError(error: unknown): boolean {
+function isOriginalConstraintError(error: unknown): boolean {
   if (hasPrismaCode(error, "P2004")) {
     return true;
   }
@@ -560,3 +562,13 @@ test("DB-022: Test database isolation", async () => {
     "foodloop_tester@127.0.0.1",
   );
 });
+
+function isConstraintError(
+  error: Parameters<typeof isOriginalConstraintError>[0],
+): boolean {
+  if (isOriginalConstraintError(error)) {
+    return true;
+  }
+
+  return isMariaDbCheckConstraintError(error);
+}
