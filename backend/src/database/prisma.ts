@@ -1,9 +1,10 @@
-﻿import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
 import { PrismaClient } from "../generated/prisma/client.js";
 
 import { databaseConfig } from "../config/database.js";
 import { env } from "../config/env.js";
+import { readDatabaseTls } from "../config/release.js";
 
 const isLocalDatabase = [
   "127.0.0.1",
@@ -11,7 +12,14 @@ const isLocalDatabase = [
   "::1",
 ].includes(databaseConfig.host);
 
+const databaseTls = readDatabaseTls(
+  process.env,
+  env.isProduction,
+  databaseConfig.host,
+);
+
 const adapter = new PrismaMariaDb({
+  ...(databaseTls ? { ssl: databaseTls } : {}),
   host: databaseConfig.host,
   port: databaseConfig.port,
   user: databaseConfig.user,

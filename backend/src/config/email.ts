@@ -56,6 +56,7 @@ export function parseEmailConfiguration(
           host: smtp.data.SMTP_HOST,
           port: smtp.data.SMTP_PORT,
           secure: smtp.data.SMTP_PORT === 465,
+          requireTLS: smtp.data.SMTP_PORT !== 465,
           auth: {
             user: smtp.data.SMTP_USER,
             pass: smtp.data.SMTP_PASSWORD,

@@ -1,8 +1,12 @@
 import express from "express";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
+import {
+  createFrontendHosting,
+} from "./middleware/frontend-hosting.middleware.js";
 
 import { env } from "./config/env.js";
+import { readTrustedProxyAddresses } from "./config/release.js";
 
 import apiRouter from "./routes/index.js";
 
@@ -30,7 +34,12 @@ const app = express();
 
 app.disable("x-powered-by");
 
-app.set("trust proxy", false);
+app.set(
+  "trust proxy",
+  env.isProduction
+    ? readTrustedProxyAddresses(process.env)
+    : false,
+);
 
 // Request correlation and logging
 app.use(requestIdMiddleware);
@@ -46,6 +55,11 @@ app.use("/api/v1", (_req, res, next) => {
 // HTTP security headers
 app.use(
   helmet({
+    contentSecurityPolicy: {
+      directives: {
+        imgSrc: ["'self'", "data:", "blob:"],
+      },
+    },
     strictTransportSecurity: env.isProduction
       ? {
           maxAge: 31536000,
@@ -71,6 +85,14 @@ app.use(cookieParser());
 
 // Versioned API routes
 app.use("/api/v1", apiRouter);
+
+// Serve the compiled frontend only when explicitly configured.
+const frontendDirectory =
+  process.env.FRONTEND_DIST_DIRECTORY;
+
+if (frontendDirectory) {
+  app.use(createFrontendHosting(frontendDirectory));
+}
 
 // Unknown endpoints
 app.use((_req, res): void => {
