@@ -4,37 +4,37 @@ import {
   Outlet,
 } from "react-router-dom";
 
+import { SkipLink } from "../components/accessibility/SkipLink";
+import { useMainNavigation } from "../components/accessibility/route-accessibility";
+
 import { Brand } from "../components/ui/Brand";
 import { ROUTES } from "../app/route-paths";
 
 export function PublicLayout() {
+  const mainRef = useMainNavigation();
+
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4"
-      >
-        Skip to content
-      </a>
+      <SkipLink className="workspace-skip-link" />
 
       <header className="border-b border-border bg-background">
-        <div className="page-container flex min-h-18 flex-wrap items-center justify-between gap-3 py-3">
+        <div className="page-container flex min-h-18 flex-wrap items-center justify-between gap-x-2 gap-y-1 py-3 max-[359px]:px-3 sm:gap-3 sm:py-4">
           <Brand />
 
           <nav
             aria-label="Public navigation"
-            className="flex items-center gap-2 sm:gap-4"
+            className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-4"
           >
             <Link
               to={ROUTES.LOGIN}
-              className="inline-flex min-h-11 items-center px-2 text-small font-semibold text-content hover:text-brand"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 text-small font-semibold text-content hover:text-brand max-[359px]:text-[13px] sm:px-2"
             >
               Sign in
             </Link>
 
             <Link
               to={ROUTES.REGISTER}
-              className="inline-flex min-h-11 items-center rounded-control bg-brand px-4 text-small font-semibold text-white hover:bg-brand-hover"
+              className="inline-flex min-h-11 items-center justify-center rounded-control bg-brand px-3 text-small font-semibold text-white hover:bg-brand-hover max-[359px]:px-2.5 max-[359px]:text-[13px] sm:px-5"
             >
               Get started
             </Link>
@@ -44,8 +44,9 @@ export function PublicLayout() {
 
       <main
         id="main-content"
+        ref={mainRef}
         tabIndex={-1}
-        className="flex-1"
+        className="flex flex-1 flex-col"
       >
         <Outlet />
       </main>

@@ -7,11 +7,11 @@ import {
 } from "../../features/listings/hooks/useListings";
 import { createListingRequestSchema } from "../../features/listings/schemas/listing-input.schemas";
 import { ListingForm } from "../../features/listings/components/ListingForm";
-import { ListingPageHeader } from "../../features/listings/components/ListingPageHeader";
-import { ListingActionLink } from "../../features/listings/components/ListingActionLink";
+import { DonorWorkflowHeader } from "../../features/listings/components/DonorWorkflowHeader";
 import { LoadingState } from "../../components/feedback/LoadingState";
 import { ErrorState } from "../../components/feedback/ErrorState";
 import { normalizeApiError } from "../../services/api-error";
+import "../../styles/donor-workflows.css";
 
 export function CreateListingPage() {
   const { state } = useAuth();
@@ -31,14 +31,11 @@ export function CreateListingPage() {
   );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <ListingActionLink to={ROUTES.DONOR.LISTINGS}>
-        Back to listings
-      </ListingActionLink>
-
-      <ListingPageHeader
+    <div className="donor-workflow donor-workflow-form-page">
+      <DonorWorkflowHeader
         title="Publish surplus food"
         description="Share accurate food and pickup information with receivers."
+        back={{ to: ROUTES.DONOR.LISTINGS, label: "Back to listings" }}
       />
 
       {categories.data.length === 0 ? (

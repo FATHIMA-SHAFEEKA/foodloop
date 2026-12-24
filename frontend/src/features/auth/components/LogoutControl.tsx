@@ -23,6 +23,8 @@ export function LogoutControl() {
   const triggerRef =
     useRef<HTMLButtonElement | null>(null);
 
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+
   const operationRef = useRef(false);
 
   const [isSigningOut, setIsSigningOut] =
@@ -34,6 +36,7 @@ export function LogoutControl() {
     triggerRef.current = trigger;
 
     dialogRef.current?.showModal();
+    cancelButtonRef.current?.focus();
   }
 
   function closeConfirmation() {
@@ -83,7 +86,7 @@ export function LogoutControl() {
               event.currentTarget,
             )
           }
-          className="flex size-11 items-center justify-center rounded-control text-error hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50 lg:size-auto lg:gap-2 lg:px-3 lg:py-2"
+          className="flex size-11 items-center justify-center rounded-control text-error hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50 lg:w-auto lg:gap-2 lg:px-3 lg:py-2"
         >
           <SignOut
             size={22}
@@ -130,10 +133,11 @@ export function LogoutControl() {
           access your account and workspace.
         </p>
 
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
+            ref={cancelButtonRef}
             disabled={isSigningOut}
             onClick={closeConfirmation}
           >

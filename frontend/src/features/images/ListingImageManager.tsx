@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Camera } from "@phosphor-icons/react";
 import { useAuth } from "../auth/hooks/useAuth";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
@@ -133,11 +134,12 @@ export function ListingImageManager({
   }
 
   return (
-    <Card className="space-y-5">
+    <Card className="donor-workflow-panel space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-heading-2">
-          Food photographs
-        </h2>
+        <div className="donor-workflow-section-heading">
+          <Camera size={24} aria-hidden="true" />
+          <h2>Food photographs</h2>
+        </div>
 
         <span className="text-small text-content-secondary">
           {images.length} of {MAX_IMAGES} images
@@ -180,7 +182,14 @@ export function ListingImageManager({
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {!query.isPending && !query.isError && images.length === 0 && (
+        <div className="donor-photo-empty">
+          <Camera size={28} aria-hidden="true" />
+          <p>No food photographs yet.</p>
+        </div>
+      )}
+
+      <div className="donor-photo-grid">
         {images.map((image, index) => (
           <div key={image.id} className="space-y-2">
             <ListingImage
@@ -241,7 +250,7 @@ export function ListingImageManager({
 
       {canUpload && (
         <form
-          className="space-y-4 border-t border-border pt-4"
+          className="donor-photo-upload space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
             void submitUpload();
@@ -258,7 +267,7 @@ export function ListingImageManager({
               onChange={(event) =>
                 selectFile(event.target.files?.[0])
               }
-              className="mt-2 block w-full text-small"
+              className="donor-photo-file mt-2 block w-full text-small"
             />
           </label>
 
@@ -286,7 +295,7 @@ export function ListingImageManager({
                 setAltText(event.target.value)
               }
               placeholder="Describe the food shown"
-              className="mt-1 min-h-11 w-full rounded-control border border-border-strong bg-background px-3"
+              className="donor-workflow-control mt-1"
             />
           </label>
 

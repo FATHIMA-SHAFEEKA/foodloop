@@ -16,7 +16,12 @@ import {
 
 const numberFormatter = new Intl.NumberFormat();
 
-export function PersonalImpactPanel() {
+export function PersonalImpactPanel({
+  variant = "default",
+}: {
+  variant?: "default" | "dashboard";
+} = {}) {
+  const isDashboard = variant === "dashboard";
   const { state } = useAuth();
 
   const userId = state.user?.id ?? "";
@@ -30,7 +35,9 @@ export function PersonalImpactPanel() {
   return (
     <section
       aria-labelledby="personal-impact-heading"
-      className="rounded-panel border border-border bg-white p-4 sm:p-6"
+      className={isDashboard
+        ? "donor-impact-panel"
+        : "rounded-panel border border-border bg-white p-4 sm:p-6"}
     >
       <div className="mb-5 flex items-start gap-3">
         <div className="rounded-card bg-brand-light p-3 text-brand">
@@ -72,7 +79,9 @@ export function PersonalImpactPanel() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className={isDashboard
+            ? "donor-impact-grid"
+            : "grid grid-cols-2 gap-3 xl:grid-cols-4"}>
             {[
               {
                 label:
@@ -103,7 +112,9 @@ export function PersonalImpactPanel() {
             ].map((item) => (
               <div
                 key={item.label}
-                className="min-w-0 rounded-card border border-border p-3 sm:p-4"
+                className={isDashboard
+                  ? "donor-impact-metric"
+                  : "min-w-0 rounded-card border border-border p-3 sm:p-4"}
               >
                 <item.icon
                   size={22}

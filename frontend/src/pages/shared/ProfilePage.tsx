@@ -1,5 +1,6 @@
+import { Buildings, Check, UserCircle } from "@phosphor-icons/react";
 import { AccountSecurityPanel } from "../../features/auth/components/AccountSecurityPanel";
-
+import "../../styles/account-workspace.css";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -141,8 +142,8 @@ function ProfileEditor({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <header>
+    <div className="account-workspace">
+      <header className="account-page-header">
         <h1 className="text-heading-1 font-semibold text-content">
           My profile
         </h1>
@@ -155,12 +156,12 @@ function ProfileEditor({
 
       <section
         aria-label="Account summary"
-        className="rounded-panel border border-border bg-background p-5 sm:p-6"
+        className="account-profile-hero"
       >
-        <div className="flex items-center gap-4">
+        <div className="account-profile-identity">
           <div
             aria-hidden="true"
-            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-light text-xl font-semibold text-brand sm:size-20"
+            className="account-profile-avatar"
           >
             {getProfileInitials(
               profile.displayName,
@@ -168,156 +169,162 @@ function ProfileEditor({
           </div>
 
           <div className="min-w-0">
-            <h2 className="break-words text-xl font-semibold text-content">
+            <h2 className="account-profile-name">
               {profile.displayName}
             </h2>
 
-            <p className="mt-1 break-all text-sm text-content-secondary">
+            <p className="account-profile-email">
               {user.email}
             </p>
 
-            <span className="mt-2 inline-flex rounded-full bg-brand-light px-3 py-1 text-xs font-medium text-brand">
+            <span className="account-profile-role">
               {roleLabel} account
             </span>
           </div>
         </div>
       </section>
 
-      <form
-        noValidate
-        aria-busy={isSaving}
-        onSubmit={handleSubmit(onSubmit)}
-        className="space-y-6 rounded-panel border border-border bg-background p-5 sm:p-6"
-      >
-        {feedback && (
-          <div
-            role={
-              feedback.type === "error"
-                ? "alert"
-                : "status"
-            }
-            className={
-              feedback.type === "error"
-                ? "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
-                : "rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800"
-            }
-          >
-            {feedback.message}
-          </div>
-        )}
-
-        <fieldset
-          disabled={isSaving}
-          className="min-w-0 space-y-4"
+      <div className="account-profile-grid">
+        <form
+          noValidate
+          aria-busy={isSaving}
+          onSubmit={handleSubmit(onSubmit)}
+          className="account-panel account-profile-form"
         >
-          <legend className="text-lg font-semibold text-content">
-            Personal information
-          </legend>
-
-          <p className="text-sm text-content-secondary">
-            Update your personal and contact
-            details.
-          </p>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              {...register("displayName")}
-              label="Full name"
-              autoComplete="name"
-              maxLength={120}
-              required
-              error={errors.displayName?.message}
-            />
-
-            <Input
-              label="Email address"
-              type="email"
-              value={user.email}
-              readOnly
-              helperText="Your account email is read-only."
-            />
-
-            <Input
-              {...register("phone")}
-              label="Phone number"
-              type="tel"
-              autoComplete="tel"
-              maxLength={32}
-              placeholder="Enter phone number"
-              error={errors.phone?.message}
-            />
-
-            <Input
-              {...register("preferredLocation")}
-              label="Preferred location"
-              maxLength={150}
-              placeholder="e.g. Colombo"
-              error={
-                errors.preferredLocation?.message
+          {feedback && (
+            <div
+              role={
+                feedback.type === "error"
+                  ? "alert"
+                  : "status"
               }
-            />
-          </div>
-        </fieldset>
-
-        <fieldset
-          disabled={isSaving}
-          className="min-w-0 space-y-4 border-t border-border pt-6"
-        >
-          <legend className="text-lg font-semibold text-content">
-            Organization information
-          </legend>
-
-          <p className="text-sm text-content-secondary">
-            Optional details about your
-            organization.
-          </p>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              {...register("organizationName")}
-              label="Organization name"
-              autoComplete="organization"
-              maxLength={150}
-              placeholder="Enter organization name"
-              error={
-                errors.organizationName?.message
+              className={
+                feedback.type === "error"
+                  ? "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+                  : "rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800"
               }
-            />
+            >
+              {feedback.message}
+            </div>
+          )}
 
-            <Input
-              {...register("organizationType")}
-              label="Organization type"
-              maxLength={80}
-              placeholder="e.g. Restaurant or charity"
-              error={
-                errors.organizationType?.message
-              }
-            />
-          </div>
-        </fieldset>
-
-        <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!isDirty || isSaving}
-            onClick={discardChanges}
+          <fieldset
+            disabled={isSaving}
+            className="account-fields"
           >
-            Discard changes
-          </Button>
+            <legend className="account-form-legend">
+              <UserCircle size={21} aria-hidden="true" /> Personal information
+            </legend>
 
-          <Button
-            type="submit"
-            disabled={!isDirty || isSaving}
+            <p className="text-sm text-content-secondary">
+              Update your personal and contact
+              details.
+            </p>
+
+            <div className="account-field-grid">
+              <Input
+                {...register("displayName")}
+                label="Full name"
+                autoComplete="name"
+                maxLength={120}
+                required
+                error={errors.displayName?.message}
+              />
+
+              <Input
+                label="Email address"
+                type="email"
+                value={user.email}
+                readOnly
+                helperText="Your account email is read-only."
+              />
+
+              <Input
+                {...register("phone")}
+                label="Phone number"
+                type="tel"
+                autoComplete="tel"
+                maxLength={32}
+                placeholder="Enter phone number"
+                error={errors.phone?.message}
+              />
+
+              <Input
+                {...register("preferredLocation")}
+                label="Preferred location"
+                maxLength={150}
+                placeholder="e.g. Colombo"
+                error={
+                  errors.preferredLocation?.message
+                }
+              />
+            </div>
+          </fieldset>
+
+          <fieldset
+            disabled={isSaving}
+            className="account-fields account-organization-fields"
           >
-            {isSaving
-              ? "Saving changes..."
-              : "Save changes"}
-          </Button>
-        </div>
-      </form>
+            <legend className="account-form-legend">
+              <Buildings size={21} aria-hidden="true" /> Organization information
+            </legend>
 
-      <AccountSecurityPanel email={user.email} />
+            <p className="text-sm text-content-secondary">
+              Optional details about your
+              organization.
+            </p>
+
+            <div className="account-field-grid">
+              <Input
+                {...register("organizationName")}
+                label="Organization name"
+                autoComplete="organization"
+                maxLength={150}
+                placeholder="Enter organization name"
+                error={
+                  errors.organizationName?.message
+                }
+              />
+
+              <Input
+                {...register("organizationType")}
+                label="Organization type"
+                maxLength={80}
+                placeholder="e.g. Restaurant or charity"
+                error={
+                  errors.organizationType?.message
+                }
+              />
+            </div>
+          </fieldset>
+
+          <div className="account-profile-footer">
+            {isDirty && <p className="account-unsaved">Unsaved changes</p>}
+            <div className="account-form-actions">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!isDirty || isSaving}
+                onClick={discardChanges}
+              >
+                Discard changes
+              </Button>
+
+              <Button
+                type="submit"
+                disabled={!isDirty || isSaving}
+              >
+                <Check size={18} aria-hidden="true" />
+                {isSaving
+                  ? "Saving changes..."
+                  : "Save changes"}
+              </Button>
+            </div>
+          </div>
+        </form>
+
+        <AccountSecurityPanel email={user.email} />
+      </div>
     </div>
   );
 }

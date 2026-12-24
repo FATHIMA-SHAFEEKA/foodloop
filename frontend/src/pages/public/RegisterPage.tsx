@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   Link,
   useNavigate,
+  useSearchParams,
 } from "react-router-dom";
 
 import {
@@ -74,6 +75,7 @@ const accountRoles = [
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [submissionError, setSubmissionError] =
     useState<string | null>(null);
@@ -90,7 +92,7 @@ export function RegisterPage() {
     resolver: zodResolver(registerFormSchema),
 
     defaultValues: {
-      role: "RECEIVER",
+      role: searchParams.get("role") === "donor" ? "DONOR" : "RECEIVER",
       displayName: "",
       email: "",
       password: "",
@@ -155,6 +157,7 @@ export function RegisterPage() {
 
   return (
     <AuthPageLayout
+      variant="registration"
       title="Create your account"
       description="Join a community making better use of surplus food."
     >
@@ -199,7 +202,7 @@ export function RegisterPage() {
                     "focus-within:ring-2 focus-within:ring-brand",
                     selected
                       ? "border-brand bg-brand-light"
-                      : "border-border-strong bg-background hover:border-brand",
+                      : "border-control-border bg-background hover:border-brand",
                   ].join(" ")}
                 >
                   <input

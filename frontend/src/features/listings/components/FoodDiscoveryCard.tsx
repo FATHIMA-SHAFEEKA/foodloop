@@ -1,84 +1,72 @@
+import { ArrowRight, Clock, MapPin, Package } from "@phosphor-icons/react";
+import { Link } from "react-router-dom";
 import { ListingGallery } from "../../images/ListingGallery";
 import { useCurrentTime } from "../hooks/useCurrentTime";
 import { ROUTES } from "../../../app/route-paths";
-import { Card } from "../../../components/ui/Card";
 import type { ListingSummary } from "../types/listing.types";
-import {
-  dietaryLabels,
-  formatDateTime,
-  formatQuantity,
-} from "../utils/listing-format";
-import { ListingActionLink } from "./ListingActionLink";
+import { dietaryLabels, formatDateTime, formatQuantity } from "../utils/listing-format";
+
+import "../../../styles/receiver-discovery.css";
 
 export function FoodDiscoveryCard({
   listing,
+  headingLevel = 2,
 }: {
   listing: ListingSummary;
+  headingLevel?: 2 | 3;
 }) {
   const now = useCurrentTime();
-
-  const available =
-    listing.availableQuantity > 0 &&
-    new Date(listing.pickupDeadline).getTime() > now;
+  const remaining = Date.parse(listing.pickupDeadline) - now;
+  const available = listing.availableQuantity > 0 && remaining > 0;
+  const Heading = headingLevel === 3 ? "h3" : "h2";
 
   return (
-    <Card className="flex h-full min-w-0 flex-col gap-4">
-      {available && <ListingGallery listingId={listing.id} coverOnly />}
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="rounded-pill bg-brand-light px-3 py-1 text-caption font-semibold text-brand">
-          {listing.category}
-        </span>
-        <span className="text-caption font-medium text-content-secondary">
-          {dietaryLabels[listing.dietaryType]}
-        </span>
-      </div>
-
-      <div className="min-w-0">
-        <h2 className="break-words text-heading-2">{listing.title}</h2>
-        <p className="mt-1 text-small text-content-secondary">
-          By {listing.donorName}
-        </p>
-      </div>
-
-      <div className="rounded-control bg-surface p-3">
-        <p className="numeric text-number-md font-bold text-brand">
-          {formatQuantity(listing.availableQuantity)}
-        </p>
-        <p className="text-caption text-content-secondary">
-          Portions available
-        </p>
-      </div>
-
-      <dl className="space-y-2 text-small">
-        <div>
-          <dt className="font-medium">Pickup area</dt>
-          <dd className="break-words text-content-secondary">
-            {listing.publicLocation}
-          </dd>
+    <article className="receiver-food-card" aria-label={listing.title}>
+      {available && (
+        <div className="receiver-food-cover">
+          <ListingGallery listingId={listing.id} coverOnly />
         </div>
-        <div>
-          <dt className="font-medium">Pickup deadline</dt>
-          <dd className="text-content-secondary">
-            {formatDateTime(listing.pickupDeadline)}
-          </dd>
-        </div>
-      </dl>
-
-      {!available && (
-        <p className="text-small font-medium text-error">
-          This listing may no longer be available.
-        </p>
       )}
+      <div className="receiver-food-content">
+        <div className="receiver-food-tags">
+          <span className="receiver-category">{listing.category}</span>
+          <span className="receiver-dietary">{dietaryLabels[listing.dietaryType]}</span>
+        </div>
 
-      <div className="mt-auto">
-        <ListingActionLink
-          primary
-          to={`${ROUTES.RECEIVER.BROWSE}/${listing.id}`}
-        >
-          View food details
-        </ListingActionLink>
+        <div>
+          <Heading className="receiver-food-title">{listing.title}</Heading>
+          <p className="receiver-food-donor">By {listing.donorName}</p>
+        </div>
+
+        <div className="receiver-food-quantity">
+          <Package size={22} aria-hidden="true" />
+          <div>
+            <strong className="numeric">{formatQuantity(available ? listing.availableQuantity : 0)}</strong>
+            <span>Portions available</span>
+          </div>
+        </div>
+
+        <dl className="receiver-food-meta">
+          <div>
+            <MapPin size={19} aria-hidden="true" />
+            <div><dt>Pickup area</dt><dd>{listing.publicLocation}</dd></div>
+          </div>
+          <div>
+            <Clock size={19} aria-hidden="true" />
+            <div><dt>Pickup deadline</dt><dd>{formatDateTime(listing.pickupDeadline)}</dd></div>
+          </div>
+        </dl>
+
+        {!available ? (
+          <p className="receiver-urgency">This listing may no longer be available.</p>
+        ) : remaining <= 3_600_000 ? (
+          <p className="receiver-urgency">Pickup due within an hour</p>
+        ) : null}
+
+        <Link className="receiver-food-action" to={`${ROUTES.RECEIVER.BROWSE}/${encodeURIComponent(listing.id)}`}>
+          View food details <ArrowRight size={17} aria-hidden="true" />
+        </Link>
       </div>
-    </Card>
+    </article>
   );
 }

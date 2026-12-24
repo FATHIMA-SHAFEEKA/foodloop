@@ -1,5 +1,6 @@
 import { isDefinitiveRejection } from "../utils/mutation-recovery";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { Basket, Camera, MapPin, Package, ShieldCheck } from "@phosphor-icons/react";
 import type { FormEvent } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Card } from "../../../components/ui/Card";
@@ -26,10 +27,10 @@ interface Props {
   ) => Promise<void>;
 }
 
-const control =
-  "mt-1 w-full rounded-control border border-border-strong bg-background px-3 py-3 text-small";
+const control = "donor-workflow-control donor-form-control";
 
 export function ListingForm({ categories, listing, onSubmit }: Props) {
+  const fieldId = useId();
   const restricted = listing ? isQuantityOnly(listing) : false;
 
   const minimum = listing
@@ -50,10 +51,14 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
 
   function fieldError(name: string) {
     return errors[name] ? (
-      <p role="alert" className="mt-1 text-small text-error">
+      <span id={`${fieldId}-${name}-error`} role="alert" className="donor-form-field-error">
         {errors[name]}
-      </p>
+      </span>
     ) : null;
+  }
+
+  function errorDescription(name: string) {
+    return errors[name] ? `${fieldId}-${name}-error` : undefined;
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -214,7 +219,7 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
     multiline = false,
     required = true,
   ) => (
-    <label className="block text-small font-medium">
+    <label className="donor-form-label">
       {label}
       {required && " *"}
       {multiline ? (
@@ -225,6 +230,7 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
           maxLength={maxLength}
           rows={3}
           aria-invalid={Boolean(errors[name])}
+          aria-describedby={errorDescription(name)}
           className={control}
         />
       ) : (
@@ -234,6 +240,7 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
           required={required}
           maxLength={maxLength}
           aria-invalid={Boolean(errors[name])}
+          aria-describedby={errorDescription(name)}
           className={control}
         />
       )}
@@ -247,7 +254,7 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
     value: string | null,
     required = false,
   ) => (
-    <label className="block text-small font-medium">
+    <label className="donor-form-label">
       {label}
       {required && " *"}
       <input
@@ -256,6 +263,7 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
         defaultValue={toLocalDateTime(value)}
         required={required}
         aria-invalid={Boolean(errors[name])}
+        aria-describedby={errorDescription(name)}
         className={control}
       />
       {fieldError(name)}
@@ -263,12 +271,12 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
   );
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="space-y-6">
-      <fieldset disabled={pending} className="min-w-0 space-y-6">
+    <form onSubmit={(event) => void submit(event)} className="donor-listing-form">
+      <fieldset disabled={pending} className="donor-form-sections">
 
         {restricted && (
-          <Card>
-            <p className="font-semibold">Quantity-only editing</p>
+          <Card className="donor-workflow-panel donor-form-restricted">
+            <div className="donor-workflow-section-heading"><ShieldCheck size={24} aria-hidden="true" /><h2>Quantity-only editing</h2></div>
             <p className="mt-2 text-small text-content-secondary">
               This listing has reservations or completed collections.
               Only the total quantity can be changed.
@@ -277,19 +285,21 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
         )}
 
         {!restricted && (
-          <Card className="space-y-4">
-            <h2 className="text-heading-2">Food information</h2>
+          <Card className="donor-workflow-panel donor-form-panel">
+            <div className="donor-workflow-section-heading"><Basket size={24} aria-hidden="true" /><h2>Food information</h2></div>
 
             {textField("title", "Food title", listing?.title ?? "", 150)}
 
             {textField("description", "Description",
               listing?.description ?? "", 5000, true)}
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-small font-medium">
+            <div className="donor-form-field-grid">
+              <label className="donor-form-label">
                 Category *
                 <select name="categoryId" required
                   defaultValue={listing?.categoryId ?? ""}
+                  aria-invalid={Boolean(errors.categoryId)}
+                  aria-describedby={errorDescription("categoryId")}
                   className={control}>
                   <option value="">Select category</option>
 
@@ -310,10 +320,12 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
                 {fieldError("categoryId")}
               </label>
 
-              <label className="block text-small font-medium">
+              <label className="donor-form-label">
                 Dietary type *
                 <select name="dietaryType"
                   defaultValue={listing?.dietaryType ?? "UNKNOWN"}
+                  aria-invalid={Boolean(errors.dietaryType)}
+                  aria-describedby={errorDescription("dietaryType")}
                   className={control}>
                   {Object.entries(dietaryLabels).map(([value, label]) => (
                     <option key={value} value={value}>{label}</option>
@@ -325,13 +337,15 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
           </Card>
         )}
 
-        <Card className="space-y-4">
-          <h2 className="text-heading-2">Food quantity</h2>
-          <label className="block text-small font-medium">
+        <Card className="donor-workflow-panel donor-form-panel">
+          <div className="donor-workflow-section-heading"><Package size={24} aria-hidden="true" /><h2>Food quantity</h2></div>
+          <label className="donor-form-label">
             Total portions *
             <input name="totalQuantity" type="number"
               min={minimum} max={2147483647} step={1}
               required defaultValue={listing?.totalQuantity ?? ""}
+              aria-invalid={Boolean(errors.totalQuantity)}
+              aria-describedby={errorDescription("totalQuantity")}
               className={control} />
             {fieldError("totalQuantity")}
           </label>
@@ -347,8 +361,8 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
 
         {!restricted && (
           <>
-            <Card className="space-y-4">
-              <h2 className="text-heading-2">Food safety information</h2>
+            <Card className="donor-workflow-panel donor-form-panel">
+              <div className="donor-workflow-section-heading"><ShieldCheck size={24} aria-hidden="true" /><h2>Food safety information</h2></div>
 
               {textField("allergenInformation", "Allergen information",
                 listing?.allergenInformation ?? "", 2000, true)}
@@ -359,7 +373,7 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
               {textField("handlingInstructions", "Handling instructions",
                 listing?.handlingInstructions ?? "", 2000, true)}
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="donor-form-field-grid">
                 {dateField("preparedAt", "Prepared at",
                   listing?.preparedAt ?? null)}
 
@@ -367,14 +381,14 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
                   listing?.packagedAt ?? null)}
               </div>
 
-              <p className="text-small text-content-secondary">
+              <p className="donor-workflow-notice">
                 Provide accurate information. Do not guess about allergens
                 or food safety conditions.
               </p>
             </Card>
 
-            <Card className="space-y-4">
-              <h2 className="text-heading-2">Pickup information</h2>
+            <Card className="donor-workflow-panel donor-form-panel">
+              <div className="donor-workflow-section-heading"><MapPin size={24} aria-hidden="true" /><h2>Pickup information</h2></div>
 
               {dateField("pickupDeadline", "Pickup deadline",
                 listing?.pickupDeadline ?? null, true)}
@@ -382,8 +396,8 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
               {textField("publicLocation", "Public location",
                 listing?.publicLocation ?? "", 150)}
 
-              <p className="text-caption text-content-secondary">
-                Use a general area, not a private street address.
+              <p className="donor-workflow-notice">
+                Use a general area for public location. Keep the exact pickup address in the private field below.
               </p>
 
               {textField("pickupAddress", "Private pickup address",
@@ -402,7 +416,10 @@ export function ListingForm({ categories, listing, onSubmit }: Props) {
         </p>
       )}
 
-      <div className="flex justify-end">
+      <div className="donor-form-submit">
+        {!listing && (
+          <p><Camera size={19} aria-hidden="true" /> You can add food photographs after publishing.</p>
+        )}
         <Button type="submit" isLoading={pending} disabled={pending}>
           {listing ? "Save changes" : "Publish food"}
         </Button>

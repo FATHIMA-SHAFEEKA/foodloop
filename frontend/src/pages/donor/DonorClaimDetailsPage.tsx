@@ -1,14 +1,14 @@
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { ROUTES } from "../../app/route-paths";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 import { ClaimInformation } from "../../features/claims/components/DonorClaimDetails";
 
-import { ListingPageHeader } from "../../features/listings/components/ListingPageHeader";
+import { DonorWorkflowHeader } from "../../features/listings/components/DonorWorkflowHeader";
 
-import { Card } from "../../components/ui/Card";
 import { ErrorState } from "../../components/feedback/ErrorState";
+import "../../styles/donor-workflows.css";
 
 export function DonorClaimDetailsPage() {
   const { state } = useAuth();
@@ -25,26 +25,19 @@ export function DonorClaimDetailsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <Link
-        to={ROUTES.DONOR.CLAIMS}
-        className="text-small font-semibold text-brand hover:underline"
-      >
-        Back to incoming claims
-      </Link>
-
-      <ListingPageHeader
+    <div className="donor-workflow donor-workflow-handover-page">
+      <DonorWorkflowHeader
         title="Reservation details"
         description="Review the reservation and manage its pickup and collection."
+        back={{ to: ROUTES.DONOR.CLAIMS, label: "Back to incoming claims" }}
       />
 
-      <Card>
-        <ClaimInformation
-          key={`${userId}:${id}`}
-          userId={userId}
-          claimId={id}
-        />
-      </Card>
+      <ClaimInformation
+        key={`${userId}:${id}`}
+        userId={userId}
+        claimId={id}
+        summaryTitle="Handover overview"
+      />
     </div>
   );
 }

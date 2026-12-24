@@ -154,7 +154,7 @@ export function CollectionConfirmation({
     return (
       <section
         role="status"
-        className="space-y-3 rounded-control border border-green-200 bg-green-50 p-4 text-green-900"
+        className="donor-handover-complete space-y-3"
       >
         <h3 className="font-semibold">
           Collection completed
@@ -184,7 +184,7 @@ export function CollectionConfirmation({
   }
 
   return (
-    <section className="space-y-4 border-t border-border pt-4">
+    <section className="donor-confirmation-step space-y-4">
       <h3 className="font-semibold">
         Confirm food collection
       </h3>
@@ -201,7 +201,7 @@ export function CollectionConfirmation({
         </p>
       )}
 
-      <label className="flex items-start gap-3 text-small">
+      <label className="donor-handover-confirm-label flex items-start gap-3 text-small">
         <input
           type="checkbox"
           checked={acknowledged}

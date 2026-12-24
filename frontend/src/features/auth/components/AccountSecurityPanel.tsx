@@ -1,3 +1,5 @@
+import { EnvelopeSimple, LockKey, ShieldCheck, CheckCircle, WarningCircle } from "@phosphor-icons/react";
+import "../../../styles/account-workspace.css";
 import {
   getPasswordChangeError,
   redirectAfterPasswordChange,
@@ -9,7 +11,7 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { Button } from "../../../components/ui/Button";
-import { Input } from "../../../components/ui/Input";
+import { PasswordInput } from "./PasswordInput";
 
 import { useAuth } from "../hooks/useAuth";
 
@@ -57,6 +59,7 @@ export function AccountSecurityPanel({ email }: Props) {
         ? "unverified"
         : "verified";
 
+  const [passwordAttempt, setPasswordAttempt] = useState(0);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -145,6 +148,7 @@ export function AccountSecurityPanel({ email }: Props) {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmation("");
+      setPasswordAttempt((value) => value + 1);
       setPending(null);
       busy.current = false;
     }
@@ -161,19 +165,14 @@ export function AccountSecurityPanel({ email }: Props) {
   return (
     <section
       aria-labelledby="account-security-heading"
-      className="space-y-6 rounded-panel border border-border bg-background p-5 sm:p-6"
+      className="account-panel account-security-panel"
     >
-      <header>
-        <h2
-          id="account-security-heading"
-          className="text-lg font-semibold text-content"
-        >
-          Account security
-        </h2>
-
-        <p className="mt-2 text-sm text-content-secondary">
-          Manage email verification and protect your account.
-        </p>
+      <header className="account-section-heading">
+        <span className="account-icon"><ShieldCheck size={23} aria-hidden="true" /></span>
+        <div>
+          <h2 id="account-security-heading">Account security</h2>
+          <p>Manage email verification and protect your account.</p>
+        </div>
       </header>
 
       {feedback && (
@@ -189,24 +188,24 @@ export function AccountSecurityPanel({ email }: Props) {
         </div>
       )}
 
-      <div className="space-y-4">
+      <div className="account-security-email">
         <div>
-          <h3 className="font-semibold text-content">
-            Email verification
+          <h3 className="account-security-subheading">
+            <EnvelopeSimple size={21} aria-hidden="true" /> Email verification
           </h3>
 
-          <p className="mt-1 break-all text-sm text-content-secondary">
+          <p className="account-security-address">
             {email}
           </p>
 
           <div className="mt-3" role="status">
             {verificationStatus === "verified" ? (
-              <span className="inline-flex rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-800">
-                Verified
+              <span className="account-status account-status-success">
+                <CheckCircle size={16} aria-hidden="true" /> Verified
               </span>
             ) : verificationStatus === "unverified" ? (
-              <span className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-900">
-                Not verified
+              <span className="account-status account-status-warning">
+                <WarningCircle size={16} aria-hidden="true" /> Not verified
               </span>
             ) : (
               <span className="text-sm text-content-secondary">
@@ -226,7 +225,7 @@ export function AccountSecurityPanel({ email }: Props) {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="account-security-actions">
           {verificationStatus === "unverified" && (
             <Button
               type="button"
@@ -255,14 +254,14 @@ export function AccountSecurityPanel({ email }: Props) {
       <form
         onSubmit={updatePassword}
         aria-busy={pending === "password"}
-        className="space-y-5 border-t border-border pt-6"
+        className="account-password-form"
       >
         <div>
-          <h3 className="font-semibold text-content">
-            Change password
+          <h3 className="account-security-subheading">
+            <LockKey size={21} aria-hidden="true" /> Change password
           </h3>
 
-          <p className="mt-2 text-sm text-content-secondary">
+          <p className="account-security-notice">
             Changing your password will sign you out
             of your existing sessions.
           </p>
@@ -272,49 +271,52 @@ export function AccountSecurityPanel({ email }: Props) {
           disabled={pending !== null}
           className="min-w-0 space-y-4"
         >
-          <Input
+          <PasswordInput
             label="Current password"
+            key={`currentPassword-${passwordAttempt}`}
             name="currentPassword"
-            type="password"
             autoComplete="current-password"
             value={currentPassword}
             onChange={(event) =>
               setCurrentPassword(event.target.value)
             }
+            disabled={pending !== null}
             required
             maxLength={128}
           />
 
-          <Input
+          <PasswordInput
             label="New password"
+            key={`newPassword-${passwordAttempt}`}
             name="newPassword"
-            type="password"
             autoComplete="new-password"
             value={newPassword}
             onChange={(event) =>
               setNewPassword(event.target.value)
             }
             helperText="Use at least 15 characters."
+            disabled={pending !== null}
             required
             minLength={15}
             maxLength={128}
           />
 
-          <Input
+          <PasswordInput
             label="Confirm new password"
+            key={`confirmPassword-${passwordAttempt}`}
             name="confirmPassword"
-            type="password"
             autoComplete="new-password"
             value={confirmation}
             onChange={(event) =>
               setConfirmation(event.target.value)
             }
+            disabled={pending !== null}
             required
             maxLength={128}
           />
         </fieldset>
 
-        <div className="flex justify-end">
+        <div className="account-security-actions">
           <Button
             type="submit"
             disabled={pending !== null}

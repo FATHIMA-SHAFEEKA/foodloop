@@ -5,14 +5,14 @@ import { useAuth } from "../../features/auth/hooks/useAuth";
 
 import { useOwnedListings } from "../../features/listings/hooks/useListings";
 import { AssociatedClaims } from "../../features/listings/components/AssociatedClaims";
-import { ListingPageHeader } from "../../features/listings/components/ListingPageHeader";
+import { DonorWorkflowHeader } from "../../features/listings/components/DonorWorkflowHeader";
+import { ListingInventory } from "../../features/listings/components/ListingInventory";
 import { ListingActionLink } from "../../features/listings/components/ListingActionLink";
 import { ListingPagination } from "../../features/listings/components/ListingPagination";
 import { ListingStatusBadge } from "../../features/listings/components/ListingStatusBadge";
 
 import {
   formatDateTime,
-  formatQuantity,
 } from "../../features/listings/utils/listing-format";
 
 import type { ListingStatus } from "../../features/listings/types/listing.types";
@@ -22,6 +22,7 @@ import { LoadingState } from "../../components/feedback/LoadingState";
 import { ErrorState } from "../../components/feedback/ErrorState";
 import { EmptyState } from "../../components/feedback/EmptyState";
 import { normalizeApiError } from "../../services/api-error";
+import "../../styles/donor-workflows.css";
 
 export function DonorClaimsPage() {
   const { state } = useAuth();
@@ -46,8 +47,8 @@ export function DonorClaimsPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <ListingPageHeader
+    <div className="donor-workflow">
+      <DonorWorkflowHeader
         title="Incoming claims"
         description="Manage reservations, verify pickups and confirm food collections."
         action={
@@ -57,7 +58,7 @@ export function DonorClaimsPage() {
         }
       />
 
-      <Card className="space-y-4">
+      <Card className="donor-workflow-panel space-y-4">
         <div className="space-y-2">
           <label
             htmlFor="claim-listing-status"
@@ -77,7 +78,7 @@ export function DonorClaimsPage() {
               setSelectedId("");
               setPage(1);
             }}
-            className="min-h-11 w-full rounded-control border border-border-strong bg-background px-3 sm:max-w-xs"
+            className="donor-workflow-control"
           >
             <option value="">All listing statuses</option>
             <option value="ACTIVE">Active</option>
@@ -123,7 +124,7 @@ export function DonorClaimsPage() {
                 onChange={(event) =>
                   setSelectedId(event.target.value)
                 }
-                className="min-h-11 w-full rounded-control border border-border-strong bg-background px-3"
+                className="donor-workflow-control"
               >
                 <option value="">Choose a listing</option>
 
@@ -154,8 +155,8 @@ export function DonorClaimsPage() {
         !query.isError &&
         selected && (
           <>
-            <Card className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+            <Card className="donor-workflow-panel space-y-4">
+              <div className="donor-owned-heading">
                 <div className="min-w-0">
                   <h2 className="break-words text-heading-2">
                     {selected.title}
@@ -171,27 +172,7 @@ export function DonorClaimsPage() {
                 />
               </div>
 
-              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  ["Total", selected.totalQuantity],
-                  ["Available", selected.availableQuantity],
-                  ["Reserved", selected.reservedQuantity],
-                  ["Collected", selected.collectedQuantity],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="rounded-control bg-surface p-3"
-                  >
-                    <dt className="text-caption text-content-secondary">
-                      {label}
-                    </dt>
-
-                    <dd className="numeric mt-1 text-xl font-bold">
-                      {formatQuantity(Number(value))}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <ListingInventory listing={selected} variant="visual" />
 
               <p className="text-small text-content-secondary">
                 Pickup deadline:{" "}

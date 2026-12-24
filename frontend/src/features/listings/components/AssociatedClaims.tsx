@@ -21,7 +21,7 @@ export function AssociatedClaims({
   const query = useAssociatedClaims(userId, listingId, { page, limit: 10 });
 
   return (
-    <Card className="space-y-4">
+    <Card className="donor-workflow-panel space-y-4">
       <h2 className="text-heading-2">Associated claims</h2>
       {query.isPending ? (
         <LoadingState message="Loading claims..." />
@@ -36,10 +36,10 @@ export function AssociatedClaims({
             <EmptyState title="No claims"
               description="There are no claims on this page." />
           ) : (
-            <div className="divide-y divide-border">
+            <div className="donor-associated-list">
               {query.data.data.map((claim) => (
-                <div key={claim.id} className="flex flex-wrap justify-between gap-3 py-4">
-                  <div>
+                <article key={claim.id} className="donor-associated-card">
+                  <div className="donor-associated-info">
                     <p className="font-semibold">
                       {claim.receiver.profile?.organizationName ||
                         claim.receiver.profile?.displayName || "Receiver"}
@@ -73,7 +73,7 @@ export function AssociatedClaims({
                     userId={userId}
                     claimId={claim.id}
                   />
-                </div>
+                </article>
               ))}
             </div>
           )}

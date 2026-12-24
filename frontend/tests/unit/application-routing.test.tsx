@@ -218,7 +218,7 @@ describe("Application routing", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Good food deserves a second chance.",
+        name: "Surplus food, shared before it expires.",
       }),
     ).toBeInTheDocument();
   });

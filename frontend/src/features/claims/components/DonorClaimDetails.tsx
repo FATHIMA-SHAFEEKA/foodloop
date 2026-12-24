@@ -1,3 +1,4 @@
+import { CheckCircle } from "@phosphor-icons/react";
 import { usePendingClaim } from "../utils/pending-claim";
 import { ClaimRecoveryPanel } from "./ClaimRecoveryPanel";
 import { PickupVerificationForm } from "./PickupVerificationForm";
@@ -19,9 +20,11 @@ import {
 export function ClaimInformation({
   userId,
   claimId,
+  summaryTitle,
 }: {
   userId: string;
   claimId: string;
+  summaryTitle?: string;
 }) {
   const query = useClaimDetails(userId, claimId);
   const recovery = usePendingClaim(userId, "collect", claimId);
@@ -63,28 +66,25 @@ export function ClaimInformation({
   ];
 
   return (
-    <div className="space-y-4 rounded-control border border-border bg-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">
-          Reservation details
-        </h3>
+    <section className="donor-handover">
+      <div className="donor-handover-summary">
+        <div className="donor-owned-heading">
+          {summaryTitle
+            ? <h2 className="donor-workflow-heading">{summaryTitle}</h2>
+            : <h3 className="donor-workflow-heading">Reservation details</h3>}
 
-        <ClaimStatusBadge status={claim.status} />
+          <ClaimStatusBadge status={claim.status} />
+        </div>
+
+        <dl className="donor-detail-fields">
+          {fields.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-
-      <dl className="grid gap-4 sm:grid-cols-2">
-        {fields.map(([label, value]) => (
-          <div key={label} className="min-w-0">
-            <dt className="text-caption text-content-secondary">
-              {label}
-            </dt>
-
-            <dd className="mt-1 break-words font-medium">
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
 
       {claim.status === "RESERVED" && (
         <PickupVerificationForm
@@ -95,7 +95,8 @@ export function ClaimInformation({
       )}
 
       {claim.collection && (
-        <section className="space-y-2 border-t border-border pt-4">
+        <section className="donor-handover-complete" role="status">
+          <CheckCircle size={36} weight="fill" aria-hidden="true" />
           <h3 className="font-semibold text-green-800">
             Collection completed
           </h3>
@@ -121,7 +122,7 @@ export function ClaimInformation({
           Expired: {formatDateTime(claim.expiredAt)}
         </p>
       )}
-    </div>
+    </section>
   );
 }
 

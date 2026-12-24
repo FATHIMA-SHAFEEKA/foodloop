@@ -1,19 +1,32 @@
+import { CalendarBlank, MapPin, PencilSimple, WarningCircle } from "@phosphor-icons/react";
+import { Link, useParams } from "react-router-dom";
 import { ListingImageManager } from "../../features/images/ListingImageManager";
-import { useParams } from "react-router-dom";
 import { ROUTES } from "../../app/route-paths";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { useOwnedListing } from "../../features/listings/hooks/useListings";
-import { ListingPageHeader } from "../../features/listings/components/ListingPageHeader";
-import { ListingActionLink } from "../../features/listings/components/ListingActionLink";
+import { DonorWorkflowHeader } from "../../features/listings/components/DonorWorkflowHeader";
 import { ListingStatusBadge } from "../../features/listings/components/ListingStatusBadge";
 import { ListingInventory } from "../../features/listings/components/ListingInventory";
 import { AssociatedClaims } from "../../features/listings/components/AssociatedClaims";
 import { CancelListingDialog } from "../../features/listings/components/CancelListingDialog";
 import { formatDateTime, dietaryLabels, canModifyListing } from "../../features/listings/utils/listing-format";
-import { Card } from "../../components/ui/Card";
 import { LoadingState } from "../../components/feedback/LoadingState";
 import { ErrorState } from "../../components/feedback/ErrorState";
 import { normalizeApiError } from "../../services/api-error";
+import "../../styles/donor-workflows.css";
+
+function DetailsFields({ fields }: { fields: Array<[string, string]> }) {
+  return (
+    <dl className="donor-detail-fields">
+      {fields.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export function DonorListingDetailsPage() {
   const { id = "" } = useParams();
@@ -29,63 +42,78 @@ export function DonorListingDetailsPage() {
   );
 
   const listing = query.data;
-  const fields = [
-    ["Category", listing.category.name],
-    ["Dietary type", dietaryLabels[listing.dietaryType]],
-    ["Description", listing.description],
-    ["Allergen information", listing.allergenInformation],
-    ["Storage information", listing.storageInformation],
-    ["Handling instructions", listing.handlingInstructions],
-    ["Prepared at", formatDateTime(listing.preparedAt)],
-    ["Packaged at", formatDateTime(listing.packagedAt)],
-    ["Pickup deadline", formatDateTime(listing.pickupDeadline)],
-    ["Public location", listing.publicLocation],
-    ["Private pickup address", listing.pickupAddress],
-    ["Pickup instructions", listing.pickupInstructions ?? "Not specified"],
-  ];
+  const editable = canModifyListing(listing);
 
   return (
-    <div className="space-y-6">
-      <ListingActionLink to={ROUTES.DONOR.LISTINGS}>Back to listings</ListingActionLink>
-      <ListingPageHeader title={listing.title}
-        description="Listing information, inventory and reservations."
-        action={<ListingStatusBadge status={listing.status} />} />
+    <div className="donor-workflow">
+      <DonorWorkflowHeader
+        title={listing.title}
+        description={listing.category.name}
+        back={{ to: ROUTES.DONOR.LISTINGS, label: "Back to listings" }}
+        action={<div className="donor-detail-header-actions">
+          <ListingStatusBadge status={listing.status} />
+          {editable && (
+            <Link to={`${ROUTES.DONOR.LISTINGS}/${encodeURIComponent(listing.id)}/edit`}
+              className="donor-workflow-button donor-workflow-button-primary">
+              <PencilSimple size={18} aria-hidden="true" /> Edit listing
+            </Link>
+          )}
+        </div>}
+      />
 
-      <Card className="space-y-4">
-        <h2 className="text-heading-2">Inventory</h2>
-        <ListingInventory listing={listing} />
-        {!canModifyListing(listing) && (
-          <p className="text-small text-content-secondary">
-            This listing is no longer editable.
-          </p>
-        )}
-      </Card>
+      <section className="donor-workflow-panel" aria-labelledby="listing-inventory-heading">
+        <h2 id="listing-inventory-heading" className="donor-workflow-heading">Inventory</h2>
+        <ListingInventory listing={listing} variant="visual" />
+        {!editable && <p className="donor-workflow-notice">This listing is no longer editable.</p>}
+      </section>
 
-      <Card className="space-y-4">
-        <h2 className="text-heading-2">Food and pickup information</h2>
-        <dl className="grid gap-5 sm:grid-cols-2">
-          {fields.map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-caption font-semibold text-content-secondary">{label}</dt>
-              <dd className="mt-1 whitespace-pre-wrap break-words">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Card>
+      <div className="donor-listing-detail-grid">
+        <section className="donor-workflow-panel donor-detail-pickup" aria-labelledby="listing-pickup-heading">
+          <h2 id="listing-pickup-heading" className="donor-workflow-heading">Pickup information</h2>
+          <div className="donor-pickup-summary">
+            <span className="donor-workflow-icon"><CalendarBlank size={22} aria-hidden="true" /></span>
+            <div><p>Pickup deadline</p><strong>{formatDateTime(listing.pickupDeadline)}</strong></div>
+          </div>
+          <div className="donor-pickup-summary">
+            <span className="donor-workflow-icon"><MapPin size={22} aria-hidden="true" /></span>
+            <div><p>Public location</p><strong>{listing.publicLocation}</strong></div>
+          </div>
+          <DetailsFields fields={[
+            ["Private pickup address", listing.pickupAddress],
+            ["Pickup instructions", listing.pickupInstructions ?? "Not specified"],
+          ]} />
+        </section>
 
-      <ListingImageManager key={listing.id} listingId={listing.id} editable={canModifyListing(listing)} />
+        <div className="donor-workflow-stack donor-detail-main">
+          <AssociatedClaims key={listing.id} userId={userId} listingId={listing.id} />
 
-      <AssociatedClaims key={listing.id} userId={userId} listingId={listing.id} />
+          <section className="donor-workflow-panel" aria-labelledby="listing-food-heading">
+            <h2 id="listing-food-heading" className="donor-workflow-heading">Food information</h2>
+            <DetailsFields fields={[
+              ["Category", listing.category.name],
+              ["Dietary type", dietaryLabels[listing.dietaryType]],
+              ["Description", listing.description],
+              ["Allergen information", listing.allergenInformation],
+              ["Storage information", listing.storageInformation],
+              ["Handling instructions", listing.handlingInstructions],
+              ["Prepared at", formatDateTime(listing.preparedAt)],
+              ["Packaged at", formatDateTime(listing.packagedAt)],
+            ]} />
+          </section>
 
-      <Card className="space-y-4">
-        <h2 className="text-heading-2">Manage listing</h2>
-        {canModifyListing(listing) && (
-          <ListingActionLink to={`${ROUTES.DONOR.LISTINGS}/${listing.id}/edit`}>
-            Edit listing
-          </ListingActionLink>
-        )}
-        <CancelListingDialog key={listing.id} userId={userId} listing={listing} />
-      </Card>
+          <ListingImageManager key={listing.id} listingId={listing.id} editable={editable} />
+        </div>
+
+        <section className="donor-workflow-panel donor-danger-panel donor-detail-manage" aria-labelledby="manage-listing-heading">
+          <div className="donor-workflow-section-heading">
+            <WarningCircle size={23} aria-hidden="true" />
+            <h2 id="manage-listing-heading">Manage listing</h2>
+          </div>
+          {editable && <p className="donor-workflow-muted">Cancellation removes this listing from discovery and cancels its active reservations.</p>}
+          <CancelListingDialog key={listing.id} userId={userId} listing={listing} />
+          {!editable && <p className="donor-workflow-muted">No further listing changes are available.</p>}
+        </section>
+      </div>
     </div>
   );
 }

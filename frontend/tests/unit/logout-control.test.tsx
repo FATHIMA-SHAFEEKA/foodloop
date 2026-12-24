@@ -165,6 +165,7 @@ describe("Logout confirmation control", () => {
     const dialog = openDialog();
 
     expect(dialog).toHaveAttribute("open");
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
 
     expect(
       within(dialog).getByRole("heading", {

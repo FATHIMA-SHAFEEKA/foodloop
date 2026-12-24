@@ -39,6 +39,18 @@ export function CancelReservationCard({
 
   const request = useRef<PendingCancellation | null>(null);
   const busy = useRef(false);
+  const cancelTrigger = useRef<HTMLButtonElement>(null);
+  const decisionHeading = useRef<HTMLHeadingElement>(null);
+  const restoreTriggerFocus = useRef(false);
+
+  useEffect(() => {
+    if (confirming) {
+      decisionHeading.current?.focus();
+    } else if (restoreTriggerFocus.current) {
+      restoreTriggerFocus.current = false;
+      cancelTrigger.current?.focus();
+    }
+  }, [confirming]);
 
   const mutation = useCancelClaim(userId);
 
@@ -131,7 +143,7 @@ export function CancelReservationCard({
 
   if (completed || status === "CANCELLED") {
     return (
-      <Card className="space-y-2">
+      <Card className="space-y-2 reservation-cancelled-panel">
         <h2 className="text-heading-2">
           Reservation cancelled
         </h2>
@@ -148,7 +160,7 @@ export function CancelReservationCard({
   }
 
   return (
-    <Card className="space-y-4">
+    <Card className="space-y-4 reservation-manage-panel">
       <h2 className="text-heading-2">
         Manage reservation
       </h2>
@@ -161,6 +173,8 @@ export function CancelReservationCard({
       {!confirming ? (
         <Button
           variant="outline"
+          className="reservation-danger-action"
+          ref={cancelTrigger}
           onClick={() => setConfirming(true)}
         >
           Cancel reservation
@@ -168,10 +182,12 @@ export function CancelReservationCard({
       ) : (
         <section
           aria-labelledby="cancel-reservation-heading"
-          className="space-y-4 rounded-control border border-error p-4"
+          className="space-y-4 reservation-cancel-confirm"
         >
           <h3
             id="cancel-reservation-heading"
+            ref={decisionHeading}
+            tabIndex={-1}
             className="font-semibold"
           >
             Cancel this reservation?
@@ -188,7 +204,20 @@ export function CancelReservationCard({
             </p>
           )}
 
-          <div className="flex flex-wrap gap-3">
+          <div className="reservation-cancel-actions">
+            {!uncertain && (
+              <Button
+                variant="outline"
+                disabled={mutation.isPending}
+                onClick={() => {
+                  restoreTriggerFocus.current = true;
+                  setConfirming(false);
+                  setError("");
+                }}
+              >
+                Keep reservation
+              </Button>
+            )}
             <Button
               variant="danger"
               isLoading={mutation.isPending}
@@ -203,18 +232,6 @@ export function CancelReservationCard({
                 : "Confirm cancellation"}
             </Button>
 
-            {!uncertain && (
-              <Button
-                variant="outline"
-                disabled={mutation.isPending}
-                onClick={() => {
-                  setConfirming(false);
-                  setError("");
-                }}
-              >
-                Keep reservation
-              </Button>
-            )}
           </div>
         </section>
       )}

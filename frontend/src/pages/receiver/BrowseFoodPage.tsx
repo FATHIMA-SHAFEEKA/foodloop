@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { MagnifyingGlass, MapPin, Faders, X } from "@phosphor-icons/react";
+import "../../styles/receiver-discovery.css";
 import type { FormEvent } from "react";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import {
@@ -28,7 +30,7 @@ const dietaryOptions = Object.entries(dietaryLabels) as [
 ][];
 
 const controlClass =
-  "mt-1 min-h-11 w-full rounded-control border border-border-strong bg-background px-3";
+  "receiver-control";
 
 export function BrowseFoodPage() {
   const { state } = useAuth();
@@ -91,15 +93,15 @@ export function BrowseFoodPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="receiver-workspace">
       <ListingPageHeader
         title="Browse food"
         description="Find available surplus food that matches your needs."
       />
 
-      <Card className="space-y-5">
+      <Card className="receiver-search-panel">
         <div>
-          <h2 className="text-heading-3">Find food near you</h2>
+          <h2 className="receiver-search-heading"><MagnifyingGlass size={22} aria-hidden="true" />Find food near you</h2>
           <p className="mt-1 text-small text-content-secondary">
             Search by food name or pickup area.
           </p>
@@ -109,51 +111,58 @@ export function BrowseFoodPage() {
           onSubmit={submitSearch}
           role="search"
           aria-label="Search available food"
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end"
+          className="receiver-search-grid"
         >
           <label className="block min-w-0 text-small font-medium">
             Search food
-            <input
-              type="search"
-              value={keywordInput}
-              maxLength={150}
-              placeholder="e.g. Rice, bread, vegetables"
-              onChange={(event) =>
-                setKeywordInput(event.target.value)
-              }
-              className={controlClass}
-            />
+            <span className="receiver-search-field">
+              <MagnifyingGlass size={19} aria-hidden="true" />
+              <input
+                type="search"
+                value={keywordInput}
+                maxLength={150}
+                placeholder="e.g. Rice, bread, vegetables"
+                onChange={(event) =>
+                  setKeywordInput(event.target.value)
+                }
+                className={controlClass}
+              />
+            </span>
           </label>
 
           <label className="block min-w-0 text-small font-medium">
             Pickup location
-            <input
-              type="search"
-              value={locationInput}
-              maxLength={150}
-              placeholder="e.g. Colombo"
-              onChange={(event) =>
-                setLocationInput(event.target.value)
-              }
-              className={controlClass}
-            />
+            <span className="receiver-search-field">
+              <MapPin size={19} aria-hidden="true" />
+              <input
+                type="search"
+                value={locationInput}
+                maxLength={150}
+                placeholder="e.g. Colombo"
+                onChange={(event) =>
+                  setLocationInput(event.target.value)
+                }
+                className={controlClass}
+              />
+            </span>
           </label>
 
           <Button type="submit">
-            Search
+            <MagnifyingGlass size={18} aria-hidden="true" /> Search
           </Button>
         </form>
 
         <div className="border-t border-border pt-4">
-          <h2 className="mb-3 text-heading-3">
-            Filter and sort
+          <h2 className="receiver-search-heading mb-3">
+            <Faders size={20} aria-hidden="true" /> Filter and sort
           </h2>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="receiver-filter-grid">
             <label className="block min-w-0 text-small font-medium">
               Food category
 
               <select
+                aria-label="Food category"
                 value={categoryId}
                 disabled={categories.isPending || categories.isError}
                 onChange={(event) => {
@@ -176,6 +185,7 @@ export function BrowseFoodPage() {
               Dietary preference
 
               <select
+                aria-label="Dietary preference"
                 value={dietaryType}
                 onChange={(event) => {
                   setDietaryType(
@@ -199,6 +209,7 @@ export function BrowseFoodPage() {
               Sort by
 
               <select
+                aria-label="Sort by"
                 value={sort}
                 onChange={(event) => {
                   setSort(event.target.value as DiscoverySort);
@@ -228,7 +239,7 @@ export function BrowseFoodPage() {
               disabled={!hasChanges}
               onClick={clearFilters}
             >
-              Clear all filters
+              <X size={16} aria-hidden="true" /> Clear all filters
             </Button>
 
             {hasFilters && (
@@ -242,13 +253,13 @@ export function BrowseFoodPage() {
         {(search || location) && (
           <div className="flex flex-wrap gap-2">
             {search && (
-              <span className="rounded-pill bg-brand-light px-3 py-1 text-small text-brand">
+              <span className="receiver-filter-token">
                 Food: {search}
               </span>
             )}
 
             {location && (
-              <span className="rounded-pill bg-brand-light px-3 py-1 text-small text-brand">
+              <span className="receiver-filter-token">
                 Location: {location}
               </span>
             )}
@@ -265,8 +276,8 @@ export function BrowseFoodPage() {
         />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p role="status" className="text-small text-content-secondary">
+          <div className="receiver-section-heading">
+            <p role="status" className="receiver-result-count">
               {listings.data.meta.total}{" "}
               {listings.data.meta.total === 1
                 ? "listing found"
@@ -305,7 +316,7 @@ export function BrowseFoodPage() {
               />
             </Card>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="receiver-food-grid">
               {listings.data.data.map((listing) => (
                 <FoodDiscoveryCard
                   key={listing.id}

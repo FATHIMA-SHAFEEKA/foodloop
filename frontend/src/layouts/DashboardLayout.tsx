@@ -1,176 +1,206 @@
+import { useId } from "react";
+import { Bell } from "@phosphor-icons/react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+
+import { SkipLink } from "../components/accessibility/SkipLink";
+import { useMainNavigation } from "../components/accessibility/route-accessibility";
+import { keepWorkspaceFocusVisible } from "../components/accessibility/workspace-focus";
+
 import { ROUTES } from "../app/route-paths";
-import { NotificationBadge } from "../features/notifications/components/NotificationBadge";
-
-
-import {
-  NavLink,
-  Outlet,
-} from "react-router-dom";
-
 import { Brand } from "../components/ui/Brand";
-
-import {
-  useAuth,
-} from "../features/auth/hooks/useAuth";
-
-import {
-  LogoutControl,
-} from "../features/auth/components/LogoutControl";
-
+import { LogoutControl } from "../features/auth/components/LogoutControl";
+import { useAuth } from "../features/auth/hooks/useAuth";
+import { NotificationBadge } from "../features/notifications/components/NotificationBadge";
+import { useUnreadCount } from "../features/notifications/hooks/useNotifications";
 import {
   donorNavigation,
+  donorPostItem,
+  isNavigationItemActive,
   receiverNavigation,
+  type NavigationItem,
 } from "./navigation";
+
+import "../styles/dashboard-shell.css";
+
+interface WorkspaceLinkProps {
+  item: NavigationItem;
+  pathname: string;
+  mobile?: boolean;
+  primary?: boolean;
+}
+
+function WorkspaceLink({
+  item,
+  pathname,
+  mobile = false,
+  primary = false,
+}: WorkspaceLinkProps) {
+  const active = isNavigationItemActive(item, pathname);
+  const Icon = item.icon;
+
+  return (
+    <Link
+      to={item.path}
+      aria-label={mobile ? item.mobileAccessibleLabel ?? item.label : item.label}
+      aria-current={active ? "page" : undefined}
+      className={[
+        mobile ? "workspace-mobile-link" : "workspace-side-link",
+        primary ? "workspace-post-link" : "",
+      ].filter(Boolean).join(" ")}
+    >
+      <span className="workspace-link-icon">
+        <Icon size={22} weight={active ? "fill" : "regular"} aria-hidden="true" />
+      </span>
+      <span>{mobile ? item.mobileLabel : item.label}</span>
+    </Link>
+  );
+}
+
+function NotificationLink({ userId }: { userId: string }) {
+  const descriptionId = useId();
+  const { data, isSuccess, isError } = useUnreadCount(userId);
+  const count = isSuccess ? data.unreadCount : undefined;
+
+  return (
+    <NavLink
+      to={ROUTES.NOTIFICATIONS}
+      aria-label="Notifications"
+      aria-describedby={count !== undefined || isError ? descriptionId : undefined}
+      title="Notifications"
+      className="workspace-notification-link"
+    >
+      {({ isActive }) => (
+        <>
+          <Bell size={23} weight={isActive ? "fill" : "regular"} aria-hidden="true" />
+          {isError && (
+            <span id={descriptionId} className="sr-only">Unread count unavailable</span>
+          )}
+          {count !== undefined && (
+            <>
+              <span id={descriptionId} className="sr-only">
+                {count === 0
+                  ? "No unread notifications"
+                  : `${count} unread notification${count === 1 ? "" : "s"}`}
+              </span>
+              <span className="workspace-notification-count">
+                <NotificationBadge count={count} />
+              </span>
+            </>
+          )}
+        </>
+      )}
+    </NavLink>
+  );
+}
 
 export function DashboardLayout() {
   const { state } = useAuth();
+  const { pathname } = useLocation();
+  const mainRef = useMainNavigation();
 
   if (state.status !== "authenticated") {
     return null;
   }
 
-  const isDonor =
-    state.user.role === "DONOR";
-
-  const navigation = isDonor
-    ? donorNavigation
+  const { user } = state;
+  const isDonor = user.role === "DONOR";
+  const roleLabel = isDonor ? "Donor" : "Receiver";
+  const home = isDonor ? ROUTES.DONOR.DASHBOARD : ROUTES.RECEIVER.DASHBOARD;
+  const navigation = isDonor ? donorNavigation : receiverNavigation;
+  const mobileNavigation = isDonor
+    ? [donorNavigation[0], donorPostItem, ...donorNavigation.slice(1)]
     : receiverNavigation;
 
-  const workspaceName = isDonor
-    ? "Donor workspace"
-    : "Receiver workspace";
+  const activeItem = mobileNavigation.find((item) =>
+    isNavigationItemActive(item, pathname),
+  );
+  const sectionLabel = pathname === ROUTES.NOTIFICATIONS
+    ? "Notifications"
+    : pathname === ROUTES.PROFILE
+      ? "Profile"
+      : activeItem?.label ?? "Workspace";
+
+  const initial = user.email.trim().charAt(0).toUpperCase() || "?";
 
   return (
-    <div className="min-h-dvh bg-surface">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4"
-      >
-        Skip to content
-      </a>
+    <div className="workspace-shell">
+      <SkipLink className="workspace-skip-link" />
 
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-border bg-background lg:flex">
-        <div className="p-6">
-          <Brand />
+      <aside className="workspace-sidebar">
+        <div className="workspace-sidebar-brand">
+          <Brand to={home} />
+          <p className="workspace-role-label">{roleLabel} workspace</p>
         </div>
 
-        <p className="px-6 pb-3 text-caption font-semibold uppercase tracking-wide text-content-tertiary">
-          Workspace
-        </p>
+        <nav aria-label="Desktop navigation" className="workspace-side-nav">
+          {isDonor && (
+            <WorkspaceLink item={donorPostItem} pathname={pathname} primary />
+          )}
 
-        <nav
-          aria-label="Desktop navigation"
-          className="flex flex-1 flex-col gap-1 px-3"
-        >
-          {navigation.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) =>
-                [
-                  "flex min-h-11 items-center gap-3",
-                  "rounded-control px-4 py-3",
-                  "text-small font-medium",
-                  isActive
-                    ? "bg-brand-light text-brand"
-                    : "text-content-secondary hover:bg-surface",
-                ].join(" ")
-              }
-            >
-              <item.icon
-                size={22}
-                aria-hidden="true"
-              />
-
-              <span className="min-w-0 flex-1">
-                {item.label}
-              </span>
-
-              {item.path === ROUTES.NOTIFICATIONS && (
-                <NotificationBadge />
-              )}
-            </NavLink>
-          ))}
+          <div className="workspace-nav-group">
+            {navigation.map((item) => (
+              <WorkspaceLink key={item.path} item={item} pathname={pathname} />
+            ))}
+          </div>
         </nav>
 
-        <div className="border-t border-border p-5">
-          <p className="text-caption text-content-secondary">
-            FoodLoop
-          </p>
-
-          <p className="mt-1 text-small font-medium text-content">
-            {workspaceName}
-          </p>
+        <div className="workspace-side-account">
+          <div className="workspace-account-initial" aria-hidden="true">{initial}</div>
+          <div className="workspace-account-details">
+            <p className="workspace-account-role">{roleLabel} account</p>
+            <p className="workspace-account-email" title={user.email}>{user.email}</p>
+          </div>
         </div>
       </aside>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-border bg-background">
-          <div className="flex min-h-16 items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
-            <div className="min-w-0 lg:hidden">
-              <Brand />
+      <div className="workspace-body">
+        <header className="workspace-header">
+          <div className="workspace-header-inner">
+            <div className="workspace-mobile-brand">
+              <Brand to={home} />
             </div>
+            <p className="workspace-current-section">{sectionLabel}</p>
 
-            <p className="hidden text-small font-semibold text-content lg:block">
-              {workspaceName}
-            </p>
+            <div className="workspace-header-actions">
+              <NotificationLink userId={user.id} />
 
-            <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-              <span className="rounded-pill bg-brand-light px-3 py-1 text-caption font-semibold text-brand">
-                {isDonor
-                  ? "Donor"
-                  : "Receiver"}
-              </span>
+              <NavLink
+                to={ROUTES.PROFILE}
+                aria-label="Profile"
+                title="Profile"
+                className="workspace-profile-link"
+              >
+                <span className="workspace-profile-initial" aria-hidden="true">
+                  {initial}
+                </span>
+                <span className="workspace-profile-label">Profile</span>
+              </NavLink>
+
+              <span className="workspace-action-divider" aria-hidden="true" />
 
               <LogoutControl />
             </div>
           </div>
         </header>
 
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="mx-auto max-w-7xl p-4 pb-28 sm:p-6 sm:pb-28 lg:p-8"
-        >
+        <main id="main-content" ref={mainRef} tabIndex={-1} className="workspace-main"
+          onFocusCapture={keepWorkspaceFocusVisible}>
           <Outlet />
         </main>
       </div>
 
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className={`workspace-mobile-nav ${isDonor ? "workspace-mobile-nav-donor" : ""}`}
       >
-        {navigation.map((item) => (
-          <NavLink
+        {mobileNavigation.map((item) => (
+          <WorkspaceLink
             key={item.path}
-            to={item.path}
-            className={({ isActive }) =>
-              [
-                "flex min-h-16 min-w-0 flex-col",
-                "items-center justify-center gap-1 px-1 py-2",
-                isActive
-                  ? "text-brand"
-                  : "text-content-secondary",
-              ].join(" ")
-            }
-          >
-            <span className="relative">
-              <item.icon
-                size={23}
-                aria-hidden="true"
-              />
-
-              {item.path === ROUTES.NOTIFICATIONS && (
-                <span className="absolute -right-3 -top-2">
-                  <NotificationBadge />
-                </span>
-              )}
-            </span>
-
-            <span className="text-center text-[10px] leading-tight">
-              {item.label}
-            </span>
-          </NavLink>
+            item={item}
+            pathname={pathname}
+            mobile
+            primary={item.path === ROUTES.DONOR.CREATE_LISTING}
+          />
         ))}
       </nav>
     </div>

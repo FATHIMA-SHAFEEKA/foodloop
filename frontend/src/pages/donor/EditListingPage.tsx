@@ -7,12 +7,12 @@ import {
   useEditListing,
 } from "../../features/listings/hooks/useListings";
 import { ListingForm } from "../../features/listings/components/ListingForm";
-import { ListingPageHeader } from "../../features/listings/components/ListingPageHeader";
-import { ListingActionLink } from "../../features/listings/components/ListingActionLink";
+import { DonorWorkflowHeader } from "../../features/listings/components/DonorWorkflowHeader";
 import { canModifyListing } from "../../features/listings/utils/listing-format";
 import { LoadingState } from "../../components/feedback/LoadingState";
 import { ErrorState } from "../../components/feedback/ErrorState";
 import { normalizeApiError } from "../../services/api-error";
+import "../../styles/donor-workflows.css";
 
 export function EditListingPage() {
   const { id = "" } = useParams();
@@ -46,14 +46,11 @@ export function EditListingPage() {
   const detailsPath = `${ROUTES.DONOR.LISTINGS}/${id}`;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <ListingActionLink to={detailsPath}>
-        Back to listing
-      </ListingActionLink>
-
-      <ListingPageHeader
+    <div className="donor-workflow donor-workflow-form-page">
+      <DonorWorkflowHeader
         title="Edit food listing"
         description={listing.title}
+        back={{ to: detailsPath, label: "Back to listing" }}
       />
 
       {!canModifyListing(listing) ? (
