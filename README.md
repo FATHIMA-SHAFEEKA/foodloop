@@ -13,53 +13,52 @@ software solution.
 
 ## Project Status
 
-**Current Phase:** M1 — Authentication & Accounts
+**Current phase:** Deployment and Portfolio Release
 
-FoodLoop is currently under active development using an Agile-inspired, AI-assisted software engineering workflow.
+FoodLoop is a full-stack portfolio project developed through an
+Agile-inspired, AI-assisted software engineering workflow.
 
-### Completed Engineering Activities
+### Implemented capabilities
 
-- Requirements engineering and MVP definition.
-- GitHub repository, product backlog and sprint planning.
-- System architecture and database design.
-- Development environment configuration.
-- MySQL database implementation and version-controlled migrations.
-- Prisma ORM and isolated database environments.
-- Responsive React and TypeScript frontend foundation.
-- Reusable UI components and application layouts.
-- Protected routing and role-based navigation infrastructure.
-- Versioned Express REST API foundation.
-- Standardized API responses and centralized error handling.
-- Runtime environment and request validation.
-- Baseline HTTP security controls and API rate limiting.
-- Structured logging and request correlation.
-- Database startup and shutdown lifecycle integration.
-- Automated unit, HTTP integration and database testing.
-- Frontend and backend regression verification.
-- Technical implementation and testing documentation.
-- Successful repository integration of all five engineering foundation tasks.
-- Formal completion and closure of M0 — Engineering Foundation on December 12, 2026.
-- Implementation and verification of US-001 — Public Landing Page.
-- Explicit donor and receiver account role presentation.
-- Dedicated landing page acceptance testing and responsive verification.
+- Secure registration, authentication and session management.
+- Donor food listing creation, editing and cancellation.
+- Receiver discovery, filtering and partial quantity reservations.
+- Transactional inventory management and overbooking prevention.
+- Secure pickup verification and collection confirmation.
+- Automated listing expiry and notification processing.
+- Image uploads with server-side validation and metadata removal.
+- Personal impact statistics and account-scoped notifications.
+- Email verification, password recovery and account security.
+- Responsive donor and receiver workspaces.
+- Keyboard accessibility and responsive layout verification.
+- Isolated demonstration environment with fictional data.
+- GitHub Actions full-stack continuous integration.
 
-### Current Development Activities
+### Verified engineering baseline
 
-- Account registration, login, logout, profile management and authentication controls are implemented and locally verified.
-- Implementation, regression testing, documentation and environment template verification are complete. Pull request #56 was squash merged into main (c9af033), and M1 was formally closed on December 17, 2026.
+| Test category | Passing tests |
+|---|---:|
+| Backend unit tests | 234 |
+| Backend integration tests | 407 |
+| Frontend tests | 382 |
+| Chromium browser E2E tests | 14 |
+| Demonstration isolation tests | 4 |
+| **Total** | **1,041** |
 
-### Engineering Verification Summary
+The baseline was successfully verified by GitHub Actions on
+the main branch at commit `1b535bc`.
 
-| Test Category | Passed | Total |
-|---|---:|---:|
-| Frontend automated tests | 164 | 164 |
-| Backend unit tests | 76 | 76 |
-| HTTP integration tests | 40 | 40 |
-| Authentication integration tests | 96 | 96 |
-| Database integrity tests | 22 | 22 |
-| **Total** | **398** | **398** |
+[View successful CI verification](https://github.com/FATHIMA-SHAFEEKA/foodloop/actions/runs/51576073818)
 
-Final frontend regression: December 16, 2026. Final backend regression: December 17, 2026. Authentication manual functional checks: 44/44; responsive checks: 20/20 (developer-reported). Historical landing-page checks are separate. Passing tests do not establish full coverage or production readiness.
+Backend and frontend production builds, TypeScript checks and
+isolated database migrations also passed.
+
+Production deployment and hosted acceptance testing remain
+separate release activities. Automated tests do not constitute
+a production readiness certification.
+
+The application is intended for portfolio demonstration
+with fictional food listings and accounts.
 
 ## Problem Statement
 

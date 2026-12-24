@@ -1,0 +1,180 @@
+name: FoodLoop MariaDB Compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foodloop-mariadb-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: MariaDB 11.4 full-stack verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    env:
+      CI: "true"
+      TZ: UTC
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.20.0"
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Provision isolated MariaDB
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          root_password=$(openssl rand -hex 32)
+          test_password=$(openssl rand -hex 32)
+
+          echo "::add-mask::$root_password"
+          echo "::add-mask::$test_password"
+
+          pickup_encryption=$(openssl rand -hex 32)
+          pickup_digest=$(openssl rand -hex 32)
+
+          echo "::add-mask::$pickup_encryption"
+          echo "::add-mask::$pickup_digest"
+
+          test "$pickup_encryption" != "$pickup_digest"
+
+          docker run --detach --name foodloop-mariadb-ci-mysql \
+            --network host \
+            --env MARIADB_ROOT_HOST=localhost \
+            --env MARIADB_ROOT_PASSWORD="$root_password" \
+            mariadb:11.4 \
+            --bind-address=127.0.0.1 \
+            --skip-name-resolve \
+            --default-time-zone=+00:00
+
+          ready=0
+
+          for attempt in {1..60}; do
+            if (echo > /dev/tcp/127.0.0.1/3306) 2>/dev/null && \
+              docker exec -e MYSQL_PWD="$root_password" foodloop-mariadb-ci-mysql \
+              mariadb -uroot -Nse "SELECT 1" >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+
+          test "$ready" -eq 1
+
+          docker exec -i -e MYSQL_PWD="$root_password" foodloop-mariadb-ci-mysql mariadb -uroot <<SQL
+          CREATE DATABASE foodloop_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+          CREATE DATABASE foodloop_test_shadow CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+          CREATE USER 'foodloop_tester'@'127.0.0.1' IDENTIFIED BY '$test_password';
+          GRANT ALL PRIVILEGES ON foodloop_test.* TO 'foodloop_tester'@'127.0.0.1';
+          GRANT ALL PRIVILEGES ON foodloop_test_shadow.* TO 'foodloop_tester'@'127.0.0.1';
+          SQL
+
+          identity=$(docker exec -e MYSQL_PWD="$test_password" foodloop-mariadb-ci-mysql \
+            mariadb --protocol=TCP -h127.0.0.1 -ufoodloop_tester foodloop_test \
+            -Nse "SELECT DATABASE(), CURRENT_USER()")
+
+          test "$identity" = $'foodloop_test\tfoodloop_tester@127.0.0.1'
+
+          database_url="mysql://foodloop_tester:$test_password@127.0.0.1:3306/foodloop_test"
+          shadow_url="mysql://foodloop_tester:$test_password@127.0.0.1:3306/foodloop_test_shadow"
+
+          echo "::add-mask::$database_url"
+          echo "::add-mask::$shadow_url"
+
+          umask 077
+
+          cat > backend/.env.test <<ENV
+          NODE_ENV=test
+          DATABASE_URL=$database_url
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_USER=foodloop_tester
+          DB_PASSWORD=$test_password
+          DB_NAME=foodloop_test
+          DB_CONNECTION_LIMIT=5
+          ENV
+
+          echo "DATABASE_URL=$database_url" >> "$GITHUB_ENV"
+          echo "SHADOW_DATABASE_URL=$shadow_url" >> "$GITHUB_ENV"
+          echo "DB_HOST=127.0.0.1" >> "$GITHUB_ENV"
+          echo "DB_PORT=3306" >> "$GITHUB_ENV"
+          echo "DB_USER=foodloop_tester" >> "$GITHUB_ENV"
+          echo "DB_PASSWORD=$test_password" >> "$GITHUB_ENV"
+          echo "DB_NAME=foodloop_test" >> "$GITHUB_ENV"
+          echo "DB_CONNECTION_LIMIT=5" >> "$GITHUB_ENV"
+
+          echo "PICKUP_ENCRYPTION_KEY=$pickup_encryption" >> "$GITHUB_ENV"
+          echo "PICKUP_DIGEST_KEY=$pickup_digest" >> "$GITHUB_ENV"
+
+          echo "PASS: Isolated database identity verified."
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Apply isolated database migrations
+        working-directory: backend
+        run: |
+          npm run db:test:migrate
+          npm run db:test:status
+
+      - name: Backend typechecks and regression
+        working-directory: backend
+        run: |
+          npm run typecheck
+          npm run typecheck:tests
+          npm test
+          npm run build:release
+
+      - name: Demonstration isolation checks
+        working-directory: backend
+        run: |
+          npx tsc --project prisma/tsconfig.demo.json
+          npx tsx --test prisma/demo-environment.test.ts
+
+      - name: Frontend typechecks and regression
+        working-directory: frontend
+        run: |
+          npm run typecheck
+          npm run typecheck:tests
+          npm test -- --no-file-parallelism
+          npm run build
+
+      - name: Install Chromium
+        working-directory: backend
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser regression
+        working-directory: backend
+        run: npm run test:e2e
+
+      - name: Clean up isolated database
+        if: always()
+        shell: bash
+        run: |
+          docker rm --force --volumes foodloop-mariadb-ci-mysql >/dev/null 2>&1 || true
+          rm -f backend/.env.test

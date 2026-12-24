@@ -28,7 +28,11 @@
     "test:integration": "tsx --test --test-concurrency=1 tests/integration/*.test.ts",
     "test:listings": "tsx --test --test-concurrency=1 tests/integration/listing-*.test.ts",
     "pretest": "npm run db:generate",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:generate:release": "prisma generate --config prisma.generate.config.ts",
+    "build:release": "npm run db:generate:release && tsc -p tsconfig.json",
+    "db:release:deploy": "prisma migrate deploy --config prisma.release.config.ts",
+    "db:release:status": "prisma migrate status --config prisma.release.config.ts"
   },
   "keywords": [],
   "author": "",
