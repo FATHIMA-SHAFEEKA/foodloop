@@ -50,6 +50,14 @@ jobs:
           echo "::add-mask::$root_password"
           echo "::add-mask::$test_password"
 
+          pickup_encryption=$(openssl rand -hex 32)
+          pickup_digest=$(openssl rand -hex 32)
+
+          echo "::add-mask::$pickup_encryption"
+          echo "::add-mask::$pickup_digest"
+
+          test "$pickup_encryption" != "$pickup_digest"
+
           docker run --detach --name foodloop-ci-mysql \
             --network host \
             --env MYSQL_ROOT_HOST=localhost \
@@ -115,6 +123,9 @@ jobs:
           echo "DB_PASSWORD=$test_password" >> "$GITHUB_ENV"
           echo "DB_NAME=foodloop_test" >> "$GITHUB_ENV"
           echo "DB_CONNECTION_LIMIT=5" >> "$GITHUB_ENV"
+
+          echo "PICKUP_ENCRYPTION_KEY=$pickup_encryption" >> "$GITHUB_ENV"
+          echo "PICKUP_DIGEST_KEY=$pickup_digest" >> "$GITHUB_ENV"
 
           echo "PASS: Isolated database identity verified."
 
