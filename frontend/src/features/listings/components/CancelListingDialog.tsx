@@ -80,7 +80,7 @@ export function CancelListingDialog({
         onCancel={(event) => {
           if (busy.current) event.preventDefault();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-panel border border-border bg-background p-6 backdrop:bg-black/50">
+        className="donor-cancel-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-panel border border-border bg-background p-6 backdrop:bg-black/50">
         <h2 id="cancel-title" className="text-heading-2">
           Cancel this listing?
         </h2>
@@ -93,7 +93,7 @@ export function CancelListingDialog({
           Reserved portions affected: {listing.reservedQuantity}
         </p>
         {message && <p role="alert" className="mt-3 text-small text-error">{message}</p>}
-        <div className="mt-6 flex flex-wrap justify-end gap-3">
+        <div className="donor-cancel-actions mt-6 flex flex-wrap justify-end gap-3">
           <Button variant="outline" autoFocus disabled={mutation.isPending}
             onClick={() => dialog.current?.close()}>
             Keep listing

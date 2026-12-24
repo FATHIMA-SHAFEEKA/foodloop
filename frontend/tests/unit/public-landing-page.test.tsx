@@ -49,7 +49,7 @@ describe("US-001 — Public landing page", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Good food deserves a second chance.",
+        name: "Surplus food, shared before it expires.",
       }),
     ).toBeInTheDocument();
 
@@ -68,31 +68,19 @@ describe("US-001 — Public landing page", () => {
     });
 
     expect(
-      within(roles).getByText("Donor", {
-        exact: true,
+      within(roles).getByRole("link", {
+        name: "I have surplus food",
       }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("href", "/register?role=donor");
 
     expect(
-      within(roles).getByText("Receiver", {
-        exact: true,
+      within(roles).getByRole("link", {
+        name: "I need food",
       }),
-    ).toBeInTheDocument();
-
-    expect(
-      within(roles).getByRole("heading", {
-        name: "Donate surplus food",
-      }),
-    ).toBeInTheDocument();
-
-    expect(
-      within(roles).getByRole("heading", {
-        name: "Discover available food",
-      }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("href", "/register?role=receiver");
   });
 
-  it("LP-003: opens registration from the hero section", async () => {
+  it("LP-003: opens registration from the closing call to action", async () => {
     const router = renderLandingPage();
 
     const main = await screen.findByRole("main");
@@ -136,12 +124,12 @@ describe("US-001 — Public landing page", () => {
     );
   });
 
-  it("LP-005: opens registration from the donor card", async () => {
+  it("LP-005: preselects donor registration from the hero", async () => {
     const router = renderLandingPage();
 
     fireEvent.click(
       await screen.findByRole("link", {
-        name: "Become a donor",
+        name: "I have surplus food",
       }),
     );
 
@@ -154,14 +142,19 @@ describe("US-001 — Public landing page", () => {
     expect(router.state.location.pathname).toBe(
       "/register",
     );
+
+    expect(router.state.location.search).toBe("?role=donor");
+    expect(
+      screen.getByRole("radio", { name: /Donor/i }),
+    ).toBeChecked();
   });
 
-  it("LP-006: opens registration from the receiver card", async () => {
+  it("LP-006: preselects receiver registration from the hero", async () => {
     const router = renderLandingPage();
 
     fireEvent.click(
       await screen.findByRole("link", {
-        name: "Become a receiver",
+        name: "I need food",
       }),
     );
 
@@ -174,6 +167,11 @@ describe("US-001 — Public landing page", () => {
     expect(router.state.location.pathname).toBe(
       "/register",
     );
+
+    expect(router.state.location.search).toBe("?role=receiver");
+    expect(
+      screen.getByRole("radio", { name: /Receiver/i }),
+    ).toBeChecked();
   });
 
   it("LP-007: opens registration from public navigation", async () => {

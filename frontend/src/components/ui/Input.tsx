@@ -60,10 +60,10 @@ export function Input({
           "min-h-11 w-full rounded-control border",
           "bg-background px-3 py-3 text-body",
           "text-content placeholder:text-content-tertiary",
-          "disabled:bg-surface disabled:opacity-60",
+          "transition-colors disabled:bg-surface disabled:opacity-60",
           error
             ? "border-error"
-            : "border-border-strong",
+            : "border-control-border hover:border-content-tertiary focus:border-brand",
           className,
         ].join(" ")}
       />

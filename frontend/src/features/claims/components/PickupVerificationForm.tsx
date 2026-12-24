@@ -1,3 +1,4 @@
+import { ShieldCheck } from "@phosphor-icons/react";
 import { CollectionConfirmation } from "./CollectionConfirmation";
 import {
   useEffect,
@@ -163,7 +164,7 @@ export function PickupVerificationForm({
 
   if (!eligible) {
     return (
-      <section className="space-y-2 border-t border-border pt-4">
+      <section className="donor-handover-step space-y-2">
         <h3 className="font-semibold">
           Pickup verification
         </h3>
@@ -177,10 +178,10 @@ export function PickupVerificationForm({
 
   if (verified) {
     return (
-      <section className="space-y-4 border-t border-border pt-4">
+      <section className="donor-handover-step space-y-4">
         <div
           role="status"
-          className="space-y-2 rounded-control border border-green-200 bg-green-50 p-4 text-green-900"
+          className="donor-handover-verified space-y-2"
         >
           <h3 className="font-semibold">
             Pickup code verified
@@ -215,10 +216,11 @@ export function PickupVerificationForm({
   }
 
   return (
-    <section className="space-y-4 border-t border-border pt-4">
-      <h3 className="font-semibold">
-        Pickup verification
-      </h3>
+    <section className="donor-handover-step space-y-4">
+      <div className="donor-workflow-section-heading">
+        <ShieldCheck size={24} aria-hidden="true" />
+        <h3>Pickup verification</h3>
+      </div>
 
       <p className="text-small text-content-secondary">
         Ask the receiver for their six-digit pickup code.
@@ -255,7 +257,8 @@ export function PickupVerificationForm({
             required
             value={code}
             disabled={mutation.isPending || blocked}
-            aria-describedby={helpId}
+            aria-invalid={Boolean(error)}
+            aria-describedby={helpId + (error ? ` ${inputId}-error` : "")}
             onChange={(event) => {
               setCode(
                 event.target.value
@@ -266,7 +269,7 @@ export function PickupVerificationForm({
               setError("");
             }}
             placeholder="000000"
-            className="numeric w-full max-w-xs rounded-control border border-border-strong bg-background px-4 py-3 text-center text-xl font-semibold tracking-widest focus-visible:outline-2 focus-visible:outline-brand"
+            className="numeric donor-pickup-code"
           />
 
           <p
@@ -279,7 +282,7 @@ export function PickupVerificationForm({
         </div>
 
         {error && (
-          <p role="alert" className="text-small text-error">
+          <p id={`${inputId}-error`} role="alert" className="text-small text-error">
             {error}
           </p>
         )}

@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-
 import {
+  ArrowRight,
   Bell,
+  Check,
   CheckCircle,
   Clock,
   HandHeart,
@@ -11,28 +12,20 @@ import {
 
 import { ROUTES } from "../../app/route-paths";
 import { useAuth } from "../../features/auth/hooks/useAuth";
-
 import {
   useNotifications,
   useUnreadCount,
   useMarkNotificationRead,
   useMarkAllNotificationsRead,
 } from "../../features/notifications/hooks/useNotifications";
-
-import type {
-  NotificationFilter,
-} from "../../features/notifications/schemas/notification.schemas";
-
+import type { NotificationFilter } from "../../features/notifications/schemas/notification.schemas";
 import { Button } from "../../components/ui/Button";
-import { Card } from "../../components/ui/Card";
 import { LoadingState } from "../../components/feedback/LoadingState";
 import { ErrorState } from "../../components/feedback/ErrorState";
 import { EmptyState } from "../../components/feedback/EmptyState";
+import "../../styles/account-workspace.css";
 
-const filters: {
-  value: NotificationFilter;
-  label: string;
-}[] = [
+const filters: { value: NotificationFilter; label: string }[] = [
   { value: "all", label: "All updates" },
   { value: "unread", label: "Unread" },
   { value: "read", label: "Read" },
@@ -40,48 +33,44 @@ const filters: {
 
 function NotificationIcon({ type }: { type: string }) {
   const Icon =
-    type === "CLAIM_CANCELLED"
+    type === "CLAIM_CANCELLED" || type === "LISTING_CANCELLED"
       ? XCircle
-      : type === "CLAIM_EXPIRED" ||
-          type === "PICKUP_REMINDER"
+      : type === "CLAIM_EXPIRED" || type === "PICKUP_REMINDER"
         ? Clock
-        : type === "COLLECTION_CONFIRMED" ||
-            type === "CLAIM_CONFIRMED"
+        : type === "COLLECTION_CONFIRMED" || type === "CLAIM_CONFIRMED"
           ? CheckCircle
           : type === "CLAIM_CREATED"
             ? HandHeart
             : Bell;
 
+  const tone =
+    type === "CLAIM_CANCELLED" || type === "LISTING_CANCELLED" ? "danger"
+      : type === "CLAIM_EXPIRED" || type === "PICKUP_REMINDER" ? "warning"
+        : type === "COLLECTION_CONFIRMED" || type === "CLAIM_CONFIRMED" ? "success"
+          : "brand";
+
   return (
-    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand">
-      <Icon size={23} aria-hidden="true" />
-    </div>
+    <span className="account-icon notification-icon" data-tone={tone}>
+      <Icon size={24} aria-hidden="true" />
+    </span>
   );
 }
 
 export function NotificationsPage() {
   const { state } = useAuth();
-
   const userId = state.user?.id ?? "";
   const role = state.user?.role;
 
-  const [filter, setFilter] =
-    useState<NotificationFilter>("all");
-
+  const [filter, setFilter] = useState<NotificationFilter>("all");
   const [page, setPage] = useState(1);
+  const countRef = useRef<HTMLParagraphElement>(null);
 
-  const history = useNotifications(userId, {
-    page,
-    limit: 15,
-    status: filter,
-  });
-
+  const history = useNotifications(userId, { page, limit: 15, status: filter });
   const unread = useUnreadCount(userId);
   const markRead = useMarkNotificationRead(userId);
   const markAll = useMarkAllNotificationsRead(userId);
 
   const busy = markRead.isPending || markAll.isPending;
-
   const count = unread.isError ? undefined : unread.data?.unreadCount;
   const items = history.data?.data ?? [];
   const totalPages = history.data?.meta.totalPages ?? 0;
@@ -94,54 +83,54 @@ export function NotificationsPage() {
   }
 
   return (
-    <section className="mx-auto max-w-4xl space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-heading-1 font-bold text-content">
-            Notifications
-          </h1>
+    <section className="account-workspace notification-workspace">
+      <header className="account-page-header">
+        <h1 className="text-heading-1 font-bold text-content">Notifications</h1>
+        <p className="text-content-secondary">Stay updated with your FoodLoop activity.</p>
+      </header>
 
-          <p className="mt-2 text-content-secondary">
-            Stay updated with your FoodLoop activity.
-          </p>
-
-          <p
-            className="mt-2 text-sm font-medium text-brand"
-            aria-live="polite"
-          >
+      <div className="notification-hero">
+        <span className="notification-hero-icon"><Bell size={30} aria-hidden="true" /></span>
+        <div className="notification-count-area">
+          <p ref={countRef} tabIndex={-1} className="notification-count-label" role="status">
             {count === undefined
-              ? "Unread count unavailable"
-              : `${count} unread notifications`}
+              ? unread.isPending ? "Checking unread count..." : "Unread count unavailable"
+              : <><strong className="numeric">{count}</strong> {count === 1 ? "unread notification" : "unread notifications"}</>}
           </p>
+          {unread.isError && (
+            <Button variant="ghost" className="notification-count-retry" disabled={unread.isFetching} onClick={() => void unread.refetch()}>
+              Retry unread count
+            </Button>
+          )}
         </div>
-
         <Button
           variant="outline"
+          className="notification-mark-all"
           disabled={busy || count === undefined || count === 0}
           isLoading={markAll.isPending}
           onClick={() => {
+            // The button becomes disabled and unread cards may disappear.
+            countRef.current?.focus();
             markRead.reset();
             markAll.mutate(undefined);
           }}
         >
-          Mark all as read
+          <Check size={19} aria-hidden="true" /> Mark all as read
         </Button>
-      </header>
+      </div>
 
-      <div
-        className="flex flex-wrap gap-2"
-        aria-label="Notification filters"
-      >
+      <div className="notification-filters" role="group" aria-label="Notification filters">
         {filters.map((item) => (
-          <Button
+          <button
+            type="button"
             key={item.value}
-            variant={filter === item.value ? "primary" : "outline"}
+            className="notification-filter"
             disabled={busy}
             aria-pressed={filter === item.value}
             onClick={() => changeFilter(item.value)}
           >
             {item.label}
-          </Button>
+          </button>
         ))}
       </div>
 
@@ -154,121 +143,71 @@ export function NotificationsPage() {
       {history.isPending ? (
         <LoadingState message="Loading notifications..." />
       ) : history.isError ? (
-        <ErrorState
-          message="Unable to load notifications."
-          onRetry={() => void history.refetch()}
-        />
+        <ErrorState message="Unable to load notifications." onRetry={() => void history.refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState
-          title="No notifications"
-          description="Your FoodLoop updates will appear here."
-        />
+        <div className="account-panel notification-empty">
+          <EmptyState
+            title={filter === "unread" ? "No unread notifications" : filter === "read" ? "No read notifications" : "No notifications"}
+            description={filter === "unread" ? "You're all caught up." : filter === "read" ? "Notifications you've read will appear here." : "Your FoodLoop updates will appear here."}
+            action={filter !== "all" ? <Button variant="outline" onClick={() => changeFilter("all")}>Show all updates</Button> : undefined}
+          />
+        </div>
       ) : (
-        <div className="space-y-3">
+        <div className="notification-list">
           {items.map((item) => {
             const isUnread = item.readAt === null;
-
             const claimPath =
-              item.entityType === "CLAIM" && item.entityId
-                ? `${
-                    role === "DONOR"
-                      ? ROUTES.DONOR.CLAIMS
-                      : ROUTES.RECEIVER.CLAIMS
-                  }/${encodeURIComponent(item.entityId)}`
+              item.entityType === "CLAIM" && item.entityId && role
+                ? `${role === "DONOR" ? ROUTES.DONOR.CLAIMS : ROUTES.RECEIVER.CLAIMS}/${encodeURIComponent(item.entityId)}`
                 : undefined;
 
             return (
-              <Card
-                key={item.id}
-                className={`p-4 sm:p-5 ${
-                  isUnread ? "border-brand/30 bg-brand-light/30" : ""
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <NotificationIcon type={item.type} />
-
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="break-words font-semibold text-content">
-                        {item.title}
-                      </h2>
-
-                      {isUnread && (
-                        <span className="shrink-0 rounded-full bg-brand-light px-2 py-1 text-xs font-medium text-brand">
-                          Unread
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="break-words text-sm text-content-secondary">
-                      {item.message}
-                    </p>
-
-                    <time
-                      dateTime={item.createdAt}
-                      className="block text-xs text-content-tertiary"
-                    >
-                      {new Date(item.createdAt).toLocaleString()}
-                    </time>
-
-                    <div className="flex flex-wrap items-center gap-3">
+              <article key={item.id} tabIndex={-1} aria-label={item.title} className="notification-card" data-unread={isUnread}>
+                <NotificationIcon type={item.type} />
+                <div className="notification-body">
+                  <div className="notification-title">
+                    <h2>{item.title}</h2>
+                    {isUnread && <span className="notification-unread">Unread</span>}
+                  </div>
+                  <p className="notification-message">{item.message}</p>
+                  <time dateTime={item.createdAt} className="notification-time">
+                    {new Date(item.createdAt).toLocaleString()}
+                  </time>
+                  {(claimPath || isUnread) && (
+                    <div className="notification-actions">
                       {claimPath && (
-                        <Link
-                          to={claimPath}
-                          className="text-sm font-semibold text-brand hover:underline"
-                        >
-                          View reservation
+                        <Link to={claimPath} className="notification-link">
+                          View reservation <ArrowRight size={16} aria-hidden="true" />
                         </Link>
                       )}
-
                       {isUnread && (
-                        <Button
-                          variant="ghost"
-                          disabled={busy}
-                          onClick={() => {
-                            markAll.reset();
-                            markRead.mutate(item.id);
-                          }}
-                        >
-                          Mark as read
+                        <Button variant="ghost" disabled={busy} onClick={(event) => {
+                          // Keep keyboard focus on a surviving element after
+                          // the read action removes the button or entire card.
+                          if (filter === "unread") countRef.current?.focus();
+                          else event.currentTarget.closest("article")?.focus();
+                          markAll.reset();
+                          markRead.mutate(item.id);
+                        }}>
+                          <Check size={16} aria-hidden="true" /> Mark as read
                         </Button>
                       )}
                     </div>
-                  </div>
+                  )}
                 </div>
-              </Card>
+              </article>
             );
           })}
         </div>
       )}
 
-      {!history.isPending && !history.isError &&
-        (page > 1 || totalPages > 1) && (
-          <nav
-            aria-label="Notification pagination"
-            className="flex flex-wrap items-center justify-between gap-3"
-          >
-            <Button
-              variant="outline"
-              disabled={busy || page <= 1}
-              onClick={() => setPage((value) => Math.max(1, value - 1))}
-            >
-              Previous
-            </Button>
-
-            <span className="text-sm text-content-secondary">
-              Page {page} of {Math.max(1, totalPages)}
-            </span>
-
-            <Button
-              variant="outline"
-              disabled={busy || page >= totalPages}
-              onClick={() => setPage((value) => value + 1)}
-            >
-              Next
-            </Button>
-          </nav>
-        )}
+      {!history.isPending && !history.isError && (page > 1 || totalPages > 1) && (
+        <nav aria-label="Notification pagination" className="account-pagination">
+          <Button variant="outline" disabled={busy || page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</Button>
+          <span className="text-sm text-content-secondary">Page {page} of {Math.max(1, totalPages)}</span>
+          <Button variant="outline" disabled={busy || page >= totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button>
+        </nav>
+      )}
     </section>
   );
 }

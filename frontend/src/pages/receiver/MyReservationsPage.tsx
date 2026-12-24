@@ -1,3 +1,7 @@
+import { ArrowRight, CalendarBlank, Clock, MapPin, Package, MagnifyingGlass } from "@phosphor-icons/react";
+import { ROUTES } from "../../app/route-paths";
+import "../../styles/receiver-discovery.css";
+import "../../styles/receiver-workflows.css";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -25,7 +29,6 @@ import {
   normalizeApiError,
 } from "../../services/api-error";
 
-import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 
 import {
@@ -72,22 +75,22 @@ export function MyReservationsPage() {
   const query = useOwnClaims(userId, params);
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-heading-1">
-          My Reservations
-        </h1>
-
-        <p className="text-content-secondary">
-          Manage your reservations and keep track of
-          upcoming food collections.
-        </p>
+    <div className="receiver-workspace reservation-workspace">
+      <header className="receiver-hero">
+        <div>
+          <h1>My Reservations</h1>
+          <p>Manage your reservations, prepare for pickup and review completed collections.</p>
+        </div>
+        <Link to={ROUTES.RECEIVER.BROWSE} className="receiver-hero-action">
+          <MagnifyingGlass size={19} aria-hidden="true" />
+          Browse food
+        </Link>
       </header>
 
       <div
         role="group"
         aria-label="Filter reservations by status"
-        className="flex flex-wrap gap-2"
+        className="reservation-filters"
       >
         {filters.map((item) => (
           <button
@@ -98,11 +101,7 @@ export function MyReservationsPage() {
               setFilter(item.value);
               setPage(1);
             }}
-            className={`rounded-pill border px-4 py-2 text-small font-semibold transition-colors ${
-              filter === item.value
-                ? "border-brand bg-brand text-white"
-                : "border-border bg-background text-content hover:bg-surface"
-            }`}
+            className="reservation-filter"
           >
             {item.label}
           </button>
@@ -121,9 +120,9 @@ export function MyReservationsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p
               role="status"
-              className="text-small text-content-secondary"
+              className="receiver-result-count"
             >
-              {formatQuantity(query.data.meta.total)} reservations
+              {formatQuantity(query.data.meta.total)} {query.data.meta.total === 1 ? "reservation" : "reservations"}
             </p>
 
             {query.isFetching && (
@@ -152,22 +151,25 @@ export function MyReservationsPage() {
                   >
                     Show all reservations
                   </Button>
-                ) : undefined
+                ) : (
+                  <Link to={ROUTES.RECEIVER.BROWSE} className="receiver-food-action">Find available food</Link>
+                )
               }
             />
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="reservation-list-grid">
               {query.data.data.map((claim) => {
                 const donor = claim.listing.donor.profile;
 
                 return (
-                  <Card
+                  <article
                     key={claim.id}
-                    className="flex min-w-0 flex-col gap-4"
+                    aria-label={claim.listing.title}
+                    className="reservation-list-card"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <h2 className="break-words text-heading-3">
+                        <h2 className="receiver-food-title">
                           {claim.listing.title}
                         </h2>
 
@@ -181,18 +183,20 @@ export function MyReservationsPage() {
                       <ClaimStatusBadge status={claim.status} />
                     </div>
 
-                    <dl className="grid gap-3 sm:grid-cols-2">
-                      <div>
+                    <dl className="reservation-summary-grid">
+                      <div className="reservation-quantity">
+                        <Package size={21} aria-hidden="true" />
                         <dt className="text-caption text-content-secondary">
                           Reserved portions
                         </dt>
 
-                        <dd className="numeric font-semibold">
+                        <dd className="numeric reservation-number">
                           {formatQuantity(claim.quantity)}
                         </dd>
                       </div>
 
                       <div>
+                        <MapPin size={20} aria-hidden="true" />
                         <dt className="text-caption text-content-secondary">
                           Area
                         </dt>
@@ -203,6 +207,7 @@ export function MyReservationsPage() {
                       </div>
 
                       <div>
+                        <CalendarBlank size={20} aria-hidden="true" />
                         <dt className="text-caption text-content-secondary">
                           Reserved on
                         </dt>
@@ -213,6 +218,7 @@ export function MyReservationsPage() {
                       </div>
 
                       <div>
+                        <Clock size={20} aria-hidden="true" />
                         <dt className="text-caption text-content-secondary">
                           Pickup deadline
                         </dt>
@@ -227,11 +233,11 @@ export function MyReservationsPage() {
 
                     <Link
                       to={encodeURIComponent(claim.id)}
-                      className="mt-auto block rounded-control border border-border px-4 py-3 text-center text-small font-semibold text-brand hover:bg-brand-light"
+                      className={claim.status === "RESERVED" ? "receiver-food-action" : "receiver-pickup-link mt-auto"}
                     >
-                      View reservation
+                      View reservation <ArrowRight size={17} aria-hidden="true" />
                     </Link>
-                  </Card>
+                  </article>
                 );
               })}
             </div>

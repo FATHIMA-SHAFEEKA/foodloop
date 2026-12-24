@@ -1,3 +1,4 @@
+import { LockKey, MapPin } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
 import { Button } from "../../../components/ui/Button";
@@ -76,20 +77,20 @@ function PrivatePickupDetails({
 
   return (
     <div className="space-y-5">
-      <div className="space-y-3 rounded-panel border border-brand bg-brand-light p-4 text-center sm:p-6">
+      <div className="reservation-pickup-code">
         <p className="font-semibold text-brand">
           Your private pickup code
         </p>
 
         <div
-          className="flex justify-center gap-1 sm:gap-2"
+          className="reservation-code-digits"
           aria-label={`Pickup code ${pickup.pickupCode.split("").join(" ")}`}
         >
           {pickup.pickupCode.split("").map((digit, index) => (
             <span
               key={index}
               aria-hidden="true"
-              className="numeric flex size-8 items-center justify-center rounded-control border border-border bg-background text-xl font-bold text-brand sm:size-12"
+              className="numeric reservation-code-digit"
             >
               {digit}
             </span>
@@ -105,9 +106,9 @@ function PrivatePickupDetails({
         </p>
       </div>
 
-      <dl className="space-y-4">
+      <dl className="reservation-private-fields">
         <div>
-          <dt className="font-semibold">Pickup address</dt>
+          <dt className="font-semibold flex items-center gap-2"><MapPin size={18} aria-hidden="true" /> Pickup address</dt>
 
           <dd className="mt-1 whitespace-pre-wrap break-words text-content-secondary">
             {pickup.pickupAddress}
@@ -167,10 +168,14 @@ export function PickupInformationCard({
     Date.parse(pickupDeadline) > now;
 
   return (
-    <Card className="space-y-4">
-      <h2 className="text-heading-2">
-        Pickup information
-      </h2>
+    <Card className="space-y-4 reservation-pickup-panel">
+      <div className="reservation-panel-heading">
+        <span className="receiver-icon"><LockKey size={23} aria-hidden="true" /></span>
+        <div>
+          <h2 className="text-heading-2">Pickup information</h2>
+          <p className="text-small text-content-secondary">For your collection</p>
+        </div>
+      </div>
 
       {!available ? (
         <p role="status" className="text-small text-content-secondary">
@@ -183,7 +188,8 @@ export function PickupInformationCard({
           </p>
 
           <Button
-            variant="outline"
+            variant={revealed ? "outline" : "primary"}
+            fullWidth
             aria-expanded={revealed}
             onClick={() => setRevealed((current) => !current)}
           >

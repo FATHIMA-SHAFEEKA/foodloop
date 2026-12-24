@@ -2,6 +2,7 @@
 import type {
   ButtonHTMLAttributes,
   ReactNode,
+  Ref,
 } from "react";
 
 type ButtonVariant =
@@ -14,6 +15,7 @@ type ButtonVariant =
 interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
   variant?: ButtonVariant;
   isLoading?: boolean;
   fullWidth?: boolean;
@@ -24,10 +26,10 @@ const variantClasses: Record<ButtonVariant, string> = {
     "bg-brand text-white hover:bg-brand-hover active:bg-brand-pressed",
 
   secondary:
-    "bg-brand-light text-brand hover:bg-blue-100",
+    "bg-brand-light text-brand hover:bg-blue-100 active:bg-blue-200",
 
   outline:
-    "border border-border-strong bg-background text-content hover:bg-surface",
+    "border border-control-border bg-background text-content hover:border-brand hover:bg-surface",
 
   ghost:
     "text-content-secondary hover:bg-surface hover:text-content",
@@ -44,18 +46,20 @@ export function Button({
   disabled,
   className = "",
   type = "button",
+  ref,
   ...props
 }: ButtonProps) {
   return (
     <button
       {...props}
+      ref={ref}
       type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
       className={[
         "inline-flex min-h-11 items-center justify-center",
         "gap-2 rounded-control px-5 py-3",
-        "text-small font-semibold transition-colors",
+        "text-small font-semibold transition-colors duration-150",
         "disabled:cursor-not-allowed disabled:opacity-50",
         variantClasses[variant],
         fullWidth ? "w-full" : "",

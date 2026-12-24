@@ -1,3 +1,6 @@
+import { ArrowLeft, CheckCircle, EnvelopeSimple, LockKey, WarningCircle } from "@phosphor-icons/react";
+import { PasswordInput } from "../../features/auth/components/PasswordInput";
+import "../../styles/account-workspace.css";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 import { useEffect, useRef, useState } from "react";
@@ -6,7 +9,6 @@ import { Link } from "react-router-dom";
 
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
-import { Card } from "../../components/ui/Card";
 
 import {
   accountTokenSchema,
@@ -70,6 +72,7 @@ export function AccountSecurityPage({ mode }: Props) {
   );
 
   const [email, setEmail] = useState("");
+  const [passwordAttempt, setPasswordAttempt] = useState(0);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
 
@@ -161,20 +164,20 @@ export function AccountSecurityPage({ mode }: Props) {
     } finally {
       setPassword("");
       setConfirmation("");
+      setPasswordAttempt((value) => value + 1);
       setPending(false);
       busy.current = false;
     }
   }
 
   return (
-    <section className="mx-auto flex min-h-[65vh] w-full max-w-lg items-center px-4 py-12">
-      <Card className="w-full space-y-6 p-6 sm:p-8">
-        <header className="space-y-2">
-          <p className="text-sm font-semibold text-brand">
-            Account security
-          </p>
-
-          <h1 className="text-heading-2 font-bold text-content">
+    <section className="account-recovery-page">
+      <div className="account-recovery-card">
+        <header className="account-recovery-heading">
+          <span className="account-recovery-icon">
+            {mode === "verify" || mode === "forgot" ? <EnvelopeSimple size={32} aria-hidden="true" /> : <LockKey size={32} aria-hidden="true" />}
+          </span>
+          <h1 className="text-heading-1 font-bold text-content">
             {titles[mode]}
           </h1>
 
@@ -187,32 +190,34 @@ export function AccountSecurityPage({ mode }: Props) {
           <div className="space-y-5">
             <div
               role="status"
-              className="rounded-control border border-green-200 bg-green-50 p-4 text-sm text-green-900"
+              className="account-recovery-feedback account-recovery-success"
             >
-              {mode === "forgot"
+              <CheckCircle size={24} aria-hidden="true" />
+              <p>{mode === "forgot"
                 ? "If the account is eligible, an email will be sent with further instructions."
                 : mode === "reset"
                   ? "Your password has been updated. Sign in again using your new password."
-                  : "Your email address has been verified successfully."}
+                  : "Your email address has been verified successfully."}</p>
             </div>
 
             <Link
               to="/login"
-              className="block text-center font-semibold text-brand underline"
+              className="account-recovery-primary"
             >
               Continue to sign in
             </Link>
           </div>
         ) : invalidLink ? (
           <div className="space-y-4">
-            <p role="alert" className="text-sm text-error">
-              This security link is missing or invalid.
-              Open the original email link or request a new one.
-            </p>
+            <div role="alert" className="account-recovery-feedback account-recovery-error">
+              <WarningCircle size={24} aria-hidden="true" />
+              <p>This security link is missing or invalid.
+              Open the original email link or request a new one.</p>
+            </div>
 
             <Link
               to={mode === "reset" ? "/forgot-password" : "/login"}
-              className="font-semibold text-brand underline"
+              className="account-recovery-primary"
             >
               {mode === "reset"
                 ? "Request a new reset link"
@@ -241,10 +246,10 @@ export function AccountSecurityPage({ mode }: Props) {
 
             {mode === "reset" && (
               <>
-                <Input
+                <PasswordInput
                   label="New password"
+                  key={`newPassword-${passwordAttempt}`}
                   name="newPassword"
-                  type="password"
                   autoComplete="new-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
@@ -255,10 +260,10 @@ export function AccountSecurityPage({ mode }: Props) {
                   maxLength={128}
                 />
 
-                <Input
+                <PasswordInput
                   label="Confirm new password"
+                  key={`confirmPassword-${passwordAttempt}`}
                   name="confirmPassword"
-                  type="password"
                   autoComplete="new-password"
                   value={confirmation}
                   onChange={(event) =>
@@ -294,22 +299,22 @@ export function AccountSecurityPage({ mode }: Props) {
 
             <Link
               to="/login"
-              className="block text-center text-sm font-semibold text-brand underline"
+              className="account-recovery-back"
             >
-              Back to sign in
+              <ArrowLeft size={18} aria-hidden="true" /> Back to sign in
             </Link>
 
             {mode === "reset" && (
               <Link
                 to="/forgot-password"
-                className="block text-center text-sm text-brand underline"
+                className="account-recovery-back"
               >
                 Request another reset link
               </Link>
             )}
           </form>
         )}
-      </Card>
+      </div>
     </section>
   );
 }
